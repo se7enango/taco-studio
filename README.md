@@ -22,21 +22,26 @@ bun test             # 단위 테스트 (문의 검증·알림 포맷·전송·�
 
 ## 환경 변수
 
-상담 요청은 아래 웹훅으로 담당자에게 전달됩니다. 설정된 채널 **모두**에 동시에 보냅니다.
+상담 요청은 메일(Resend)로 담당자에게 전달됩니다. Slack과 Discord는 선택 사항이며, 설정된 채널 **모두**에 동시에 보냅니다.
 `.env.example`을 `.env.local`로 복사해 값을 채우고, Vercel에서는 **Settings → Environment Variables**에 등록하세요.
 
 | 변수 | 설명 |
 |---|---|
-| `SLACK_WEBHOOK_URL` | Slack Incoming Webhook URL. [만드는 방법](https://api.slack.com/messaging/webhooks) |
-| `DISCORD_WEBHOOK_URL` | Discord 채널 웹훅 URL. 채널 설정 → 연동 → 웹후크에서 만듭니다. |
+| `RESEND_API_KEY` | [Resend](https://resend.com/api-keys) API 키. 권한은 Sending access면 충분합니다. |
+| `INQUIRY_EMAIL_TO` | 알림을 받을 메일 주소. `RESEND_API_KEY`와 함께 있어야 메일을 보냅니다. |
+| `SLACK_WEBHOOK_URL` | (선택) Slack Incoming Webhook URL. [만드는 방법](https://api.slack.com/messaging/webhooks) |
+| `DISCORD_WEBHOOK_URL` | (선택) Discord 채널 웹훅 URL. 채널 설정 → 연동 → 웹후크에서 만듭니다. |
+
+메일은 `notify@taco-studio.ai`에서 보내며(`src/lib/contact/format.ts`의 `EMAIL_FROM`), 이 도메인이 Resend에서 인증(Verified)되어 있어야 합니다. 알림 메일에 답장하면 문의자에게 바로 갑니다.
+Slack이나 Discord를 켜면 개인정보 안내(`site.ts`의 `PRIVACY.processors`)에도 그 서비스를 추가하세요.
 
 전송 결과에 따른 동작은 다음과 같습니다.
 
 - **하나라도 전달 성공**: 방문자에게 접수 완료를 보여 줍니다.
 - **설정된 채널이 모두 실패**: 방문자에게 다시 시도해 달라고 안내하고 입력값은 그대로 둡니다. 서버 로그에 `LEAD_NOT_DELIVERED`와 함께 문의 내용을 남깁니다.
-- **채널이 하나도 설정되지 않음**: 접수 완료로 처리하고 서버 로그에 `INQUIRY_LOG_ONLY`로만 남깁니다. Vercel 로그는 보관 기간이 짧으므로 **운영 환경에서는 반드시 웹훅을 설정하세요.**
+- **채널이 하나도 설정되지 않음**: 위와 똑같이 실패로 처리합니다. 환경 변수를 Production에만 등록했다면 Vercel 미리보기 주소에서는 문의가 실패로 나오는 것이 정상입니다.
 
-로그에는 문의 내용 전체가 남습니다. Discord는 본문 길이 제한(2,000자) 때문에 문의 내용을 임베드에 따로 담아 보냅니다.
+전달에 실패한 문의는 내용 전체가 로그에 남지만, Vercel 로그는 보관 기간이 짧습니다. Discord는 본문 길이 제한(2,000자) 때문에 문의 내용을 임베드에 따로 담아 보냅니다.
 
 ### 스팸 대응
 
@@ -60,7 +65,7 @@ src/
     contact/           문의 양식 (클라이언트 컴포넌트)
     ui/                섹션 틀·제목(section.tsx), 링크·버튼(links.tsx), 기호 아이콘(icons.tsx)
   content/             site.ts: 사이트 문구와 약속, display-text.ts: 제목 글꼴에 담을 문구 (+ 테스트)
-  lib/contact/         입력 검증, 상담 요청 링크(CTA) 연결, 알림 메시지 포맷, 웹훅 전송 (+ 테스트)
+  lib/contact/         입력 검증, 상담 요청 링크(CTA) 연결, 알림 메시지 포맷, 메일·웹훅 전송 (+ 테스트)
   lib/json-ld.ts       검색 엔진용 구조화 데이터
   lib/typography.tsx   한글 줄바꿈 보정(keepTogether)
 scripts/               제목 글꼴 서브셋 생성 스크립트 (bun run font:subset)
@@ -85,8 +90,8 @@ prototype/             과거 디자인 시안 보관용 (빌드와 무관)
 사실이 아닌 내용을 지어내지 않기 위해 아래 항목은 비워 두었습니다. 값이 없으면 화면에 표시되지 않습니다.
 
 **반드시 필요**
-- [ ] `SLACK_WEBHOOK_URL` 또는 `DISCORD_WEBHOOK_URL` 설정
-- [ ] 개인정보 처리 정보 (`PRIVACY`): 개인정보 보호책임자, 열람·삭제 요청 연락처, 보유 기간 확정, 실제 사용하는 알림 서비스, 시행일
+- [ ] `RESEND_API_KEY`와 `INQUIRY_EMAIL_TO` 설정, Resend 도메인 인증
+- [ ] 개인정보 처리 정보 (`PRIVACY`): 개인정보 보호책임자, 열람·삭제 요청 연락처, 보유 기간 확정, 시행일
 
 **권장**
 - [ ] 공개 문의 이메일 (`SITE.contactEmail`): 문의 섹션, 오류 안내, 구조화 데이터에 표시됩니다
@@ -106,5 +111,5 @@ prototype/             과거 디자인 시안 보관용 (빌드와 무관)
 4. **Settings → Advanced → Skew Protection**을 켜 주세요. 새로 배포한 뒤에도 이전 버전 화면을 열어 둔 방문자가 문의를 보낼 수 있습니다. 꺼져 있으면 그런 방문자에게는 새로고침 안내가 나오고, 입력 내용은 새로고침 후에도 유지됩니다.
 5. 배포 후 확인할 것:
    - `curl -I https://taco-studio.ai`에 보안 헤더(`Content-Security-Policy`, `Strict-Transport-Security` 포함)가 있고 `X-Powered-By`가 없는지
-   - 테스트 문의가 Slack/Discord에 도착하는지
+   - 테스트 문의가 `INQUIRY_EMAIL_TO` 메일함에 도착하는지 (안 보이면 스팸함과 Resend의 Emails 화면 확인)
    - 카카오톡·Slack에 링크를 붙였을 때 미리보기 이미지가 나오는지

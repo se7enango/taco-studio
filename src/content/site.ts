@@ -477,9 +477,9 @@ export const PRIVACY = {
   optional: "부서·직함, 연락처, 문의 내용, NDA 체결 희망 여부",
   purpose: "상담 요청 확인과 회신, 상담 진행",
   retention: "상담 종료 후 1년. 삭제를 요청하시면 지체 없이 파기합니다.", // OWNER-CONFIRM
-  // OWNER-CONFIRM: 실제로 사용하는 알림 서비스와 국가 ('또는'으로 두지 말고 실제 쓰는 서비스 하나로 적어 주세요)
+  // 실제로 쓰는 알림 서비스만 적습니다. Slack이나 Discord 알림을 켜면 여기에도 추가해 주세요.
   processors:
-    "접수 내용은 담당자 알림을 위해 업무용 메신저(Slack 또는 Discord, 미국)로 전달될 수 있으며, 이 웹사이트는 Vercel(미국)에서 운영됩니다. 문의 접수 시 네트워크로 전송되며, 위 보유 기간 동안 보관됩니다.",
+    "접수 내용은 담당자에게 이메일로 알리기 위해 메일 발송 서비스 Resend(미국)를 통해 전달되며, 이 웹사이트는 Vercel(미국)에서 운영됩니다. 문의 접수 시 네트워크로 전송되며, 위 보유 기간 동안 보관됩니다.",
   refusal: "동의를 거부하실 수 있으며, 이 경우 상담 요청을 접수할 수 없습니다.",
   officer: undefined as string | undefined,
   contact: undefined as string | undefined,

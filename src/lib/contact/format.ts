@@ -1,4 +1,4 @@
-import { CTA_SOURCES, INQUIRY_TYPE_LABELS } from "@/content/site";
+import { CTA_SOURCES, INQUIRY_TYPE_LABELS, SITE } from "@/content/site";
 import { MIN_ELAPSED_MS, type InquiryInput } from "./schema";
 
 export type Inquiry = InquiryInput & {
@@ -69,6 +69,29 @@ function headerLines(inquiry: Inquiry): [string, string][] {
 
 function title(inquiry: Inquiry) {
   return `[Taco Studio 상담 요청] #${inquiry.id}`;
+}
+
+/** 알림 메일의 보내는 주소. Resend에서 인증한 도메인이어야 합니다. */
+export const EMAIL_FROM = `${SITE.name} <notify@${SITE.domain}>`;
+
+/**
+ * 답장 주소로 써도 메일 서비스가 거절하지 않을 만한 주소.
+ * 입력 검증(EMAIL_PATTERN)은 느슨하므로, 여기에 맞지 않으면 답장 주소만 빼고 알림은 그대로 보냅니다.
+ */
+const REPLY_TO_PATTERN = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+
+/** Resend 메일. 서식 없는 글로만 보내므로 입력값에 든 HTML은 동작하지 않습니다. 답장하면 문의자에게 갑니다. */
+export function toEmailPayload(inquiry: Inquiry, to: string) {
+  const body = headerLines(inquiry)
+    .map(([label, value]) => `${label}: ${value}`)
+    .join("\n");
+  return {
+    from: EMAIL_FROM,
+    to: [to],
+    subject: `${title(inquiry)} ${inquiry.company}`,
+    text: `${body}\n\n내용:\n${inquiry.message || "(없음)"}`,
+    ...(REPLY_TO_PATTERN.test(inquiry.email) ? { reply_to: inquiry.email } : {}),
+  };
 }
 
 export function toSlackPayload(inquiry: Inquiry) {

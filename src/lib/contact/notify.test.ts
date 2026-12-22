@@ -37,9 +37,30 @@ describe("configuredChannels", () => {
       "discord",
     ]);
   });
+
+  test("메일은 키와 받는 주소가 둘 다 있어야 켜진다", () => {
+    expect(configuredChannels({ RESEND_API_KEY: "re_x" })).toEqual([]);
+    expect(configuredChannels({ INQUIRY_EMAIL_TO: "owner@taco.test" })).toEqual([]);
+    expect(configuredChannels({ RESEND_API_KEY: "re_x", INQUIRY_EMAIL_TO: " " })).toEqual([]);
+    expect(configuredChannels({ RESEND_API_KEY: "re_x", INQUIRY_EMAIL_TO: "owner@taco.test" }).map((c) => c.name)).toEqual(["email"]);
+  });
 });
 
 describe("notify", () => {
+  test("메일은 인증 헤더와 함께 Resend로 보낸다", async () => {
+    const calls: [string, RequestInit][] = [];
+    globalThis.fetch = mock(async (url: string, init: RequestInit) => {
+      calls.push([url, init]);
+      return Response.json({ id: "email-id" });
+    }) as unknown as typeof fetch;
+    const result = await notify(inquiry, configuredChannels({ RESEND_API_KEY: " re_x\n", INQUIRY_EMAIL_TO: "owner@taco.test " }));
+    expect(result.delivered).toEqual(["email"]);
+    const [url, init] = calls[0];
+    expect(url).toBe("https://api.resend.com/emails");
+    expect(init.headers).toEqual({ "Content-Type": "application/json", Authorization: "Bearer re_x" });
+    expect(JSON.parse(String(init.body))).toMatchObject({ to: ["owner@taco.test"], reply_to: "a@b.co" });
+  });
+
   test("HTTP 오류 응답은 실패로 센다", async () => {
     mockFetch(async () => new Response("bad", { status: 400 }));
     const result = await notify(inquiry, [channel("slack", "https://slack.test")]);

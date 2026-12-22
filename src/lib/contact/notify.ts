@@ -1,10 +1,13 @@
-import { toDiscordPayload, toSlackPayload, type Inquiry } from "./format";
+import { toDiscordPayload, toEmailPayload, toSlackPayload, type Inquiry } from "./format";
 
 export const NOTIFY_TIMEOUT_MS = 5000;
 
+const RESEND_URL = "https://api.resend.com/emails";
+
 export type Channel = {
-  name: "slack" | "discord";
+  name: "email" | "slack" | "discord";
   url: string;
+  headers?: Record<string, string>;
   payload: (inquiry: Inquiry) => unknown;
 };
 
@@ -14,9 +17,19 @@ export type NotifyResult = {
   failed: { channel: string; reason: string }[];
 };
 
-/** 환경 변수에 설정된 알림 채널. 둘 다 설정되어 있으면 둘 다 보냅니다. */
+/** 환경 변수에 설정된 알림 채널. 여러 개가 설정되어 있으면 모두 보냅니다. 메일은 키와 받는 주소가 둘 다 있어야 합니다. */
 export function configuredChannels(env: Record<string, string | undefined> = process.env): Channel[] {
   const channels: Channel[] = [];
+  const apiKey = env.RESEND_API_KEY?.trim();
+  const emailTo = env.INQUIRY_EMAIL_TO?.trim();
+  if (apiKey && emailTo) {
+    channels.push({
+      name: "email",
+      url: RESEND_URL,
+      headers: { Authorization: `Bearer ${apiKey}` },
+      payload: (inquiry) => toEmailPayload(inquiry, emailTo),
+    });
+  }
   if (env.SLACK_WEBHOOK_URL) channels.push({ name: "slack", url: env.SLACK_WEBHOOK_URL, payload: toSlackPayload });
   if (env.DISCORD_WEBHOOK_URL) channels.push({ name: "discord", url: env.DISCORD_WEBHOOK_URL, payload: toDiscordPayload });
   return channels;
@@ -25,7 +38,7 @@ export function configuredChannels(env: Record<string, string | undefined> = pro
 async function send(channel: Channel, inquiry: Inquiry): Promise<void> {
   const res = await fetch(channel.url, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...channel.headers },
     body: JSON.stringify(channel.payload(inquiry)),
     signal: AbortSignal.timeout(NOTIFY_TIMEOUT_MS),
   });

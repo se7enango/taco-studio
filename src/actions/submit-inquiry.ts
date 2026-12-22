@@ -37,14 +37,10 @@ export async function submitInquiry(formData: FormData): Promise<SubmitResult> {
 
   const result = await notify(inquiry);
 
-  if (result.attempted === 0) {
-    // 알림 채널이 없으면 런타임 로그가 유일한 기록입니다. README의 출시 체크리스트를 참고하세요.
-    console.warn("INQUIRY_LOG_ONLY", record);
-    return { status: "success", inquiryId: id };
-  }
-
+  // 알림 채널이 하나도 설정되지 않은 경우도 실패입니다. 담당자가 모르는 문의를 '접수 완료'로 안내하지 않습니다.
   if (result.delivered.length === 0) {
-    console.error("LEAD_NOT_DELIVERED", JSON.stringify(result.failed), record);
+    const reason = result.attempted === 0 ? "no channel configured" : JSON.stringify(result.failed);
+    console.error("LEAD_NOT_DELIVERED", reason, record);
     return { status: "failed" };
   }
 

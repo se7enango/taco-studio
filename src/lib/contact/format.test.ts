@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { DISCORD_CONTENT_LIMIT, DISCORD_EMBED_LIMIT, formatKst, toDiscordPayload, toSlackPayload, type Inquiry } from "./format";
+import { DISCORD_CONTENT_LIMIT, DISCORD_EMBED_LIMIT, formatKst, toDiscordPayload, toEmailPayload, toSlackPayload, type Inquiry } from "./format";
 
 const inquiry: Inquiry = {
   id: "abcd1234",
@@ -20,6 +20,30 @@ const inquiry: Inquiry = {
 describe("formatKst", () => {
   test("한국 시간으로 표시한다", () => {
     expect(formatKst(inquiry.receivedAt)).toBe("2026-10-23 14:05 KST");
+  });
+});
+
+describe("toEmailPayload", () => {
+  test("서식 없는 글로 보내고, 답장은 문의자에게 간다", () => {
+    const payload = toEmailPayload(inquiry, "owner@taco.test");
+    expect(payload).toMatchObject({
+      from: "Taco Studio <notify@taco-studio.ai>",
+      to: ["owner@taco.test"],
+      reply_to: "a@b.co",
+      subject: "[Taco Studio 상담 요청] #abcd1234 <!channel> ACME",
+    });
+    expect(payload).not.toHaveProperty("html");
+    expect(payload.text).toContain("성함/직함: @everyone / 팀장");
+    expect(payload.text).toContain("NDA 선체결: 희망");
+    expect(payload.text.endsWith(`내용:\n${inquiry.message}`)).toBe(true);
+  });
+
+  test("답장 주소로 쓰기 어려운 이메일이면 답장 주소만 빼고 보낸다", () => {
+    for (const email of ["a,b@c.co", "홍길동@회사.한국", "<a@b.co>"]) {
+      const payload = toEmailPayload({ ...inquiry, email }, "owner@taco.test");
+      expect(payload).not.toHaveProperty("reply_to");
+      expect(payload.text).toContain(`이메일: ${email}`);
+    }
   });
 });
 
