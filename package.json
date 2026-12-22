@@ -9,7 +9,8 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "bun test",
-    "font:subset": "bun scripts/subset-display-font.ts"
+    "font:subset": "bun scripts/subset-display-font.ts",
+    "brochure": "bun scripts/make-brochure.ts"
   },
   "dependencies": {
     "next": "16.4.3",

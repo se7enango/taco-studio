@@ -43,6 +43,7 @@ const onprem = PAGES.find((page) => page.slug === "onprem-ai")!;
 const security = PAGES.find((page) => page.slug === "security")!;
 const how = onprem.blocks.find((block) => block.id === "how");
 const compare = onprem.blocks.find((block) => block.id === "compare");
+const schedule = onprem.blocks.find((block) => block.id === "schedule");
 const checklist = security.blocks.find((block) => block.id === "checklist");
 
 export default function Brochure() {
@@ -138,6 +139,19 @@ export default function Brochure() {
                 ))}
               </tbody>
             </table>
+          </div>
+        ) : null}
+        {schedule?.kind === "grid" ? (
+          <div className="mt-10">
+            <Title eyebrow={schedule.eyebrow}>{schedule.title}</Title>
+            <dl className="mt-4 grid grid-cols-2 gap-x-8 gap-y-3.5">
+              {schedule.items.map((item) => (
+                <div key={item.term}>
+                  <dt className="text-[13px] font-bold text-black">{item.term}</dt>
+                  <dd className="mt-0.5 text-[11.5px] leading-[1.7]">{keepTogether(item.description)}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         ) : null}
       </Sheet>

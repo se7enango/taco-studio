@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Fragment } from "react";
 import { PageBlock } from "@/components/page-blocks";
 import { ContactSection } from "@/components/sections/contact-section";
 import { FaqList } from "@/components/sections/faq";
@@ -10,7 +11,7 @@ import { Eyebrow, Indented, pageColumn, Section } from "@/components/ui/section"
 import { BROCHURE, findPage, PAGES } from "@/content/pages";
 import { FAQ, SITE } from "@/content/site";
 import { buildPageJsonLd, serializeJsonLd } from "@/lib/json-ld";
-import { keepTogether } from "@/lib/typography";
+import { keepTogether, splitClauses } from "@/lib/typography";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -49,7 +50,12 @@ export default async function DetailPage({ params }: Props) {
             id="page-title"
             className="mt-4 max-w-[22ch] font-display text-[clamp(1.875rem,1.2rem+3vw,3.25rem)] font-normal leading-[1.3] tracking-tight text-ink"
           >
-            {keepTogether(page.title)}
+            {splitClauses(page.title).map((clause, i) => (
+              <Fragment key={clause}>
+                {i > 0 ? " " : null}
+                <span className="inline-block">{keepTogether(clause)}</span>
+              </Fragment>
+            ))}
           </h1>
           <p className="mt-6 max-w-[40rem] text-lg leading-[1.75] text-ink-body">{keepTogether(page.lead)}</p>
           <div data-print="hide" className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">

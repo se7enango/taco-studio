@@ -14,6 +14,11 @@ function nowrap(key: string, text: string) {
   );
 }
 
+/** 큰 제목을 쉼표 뒤에서 나눕니다. '만들어 본 사람, 운영해 / 본 사람이'처럼 구절 중간에서 끊기지 않게 하는 데 씁니다. */
+export function splitClauses(title: string): string[] {
+  return title.split(/(?<=,) /);
+}
+
 /**
  * 한글 줄바꿈 보정. 브라우저는 `word-break: keep-all`에서도 가운뎃점·빗금 앞뒤와
  * 닫는 따옴표·괄호 뒤에서 줄을 바꾸므로('소프트웨어 / ·AI 개발', '‘확실하게’ / 는'),
