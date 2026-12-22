@@ -23,6 +23,8 @@ function respond(handler: (url: string) => Response) {
 beforeEach(() => {
   fetchCalls = [];
   logs.warn = []; logs.error = []; logs.info = [];
+  delete process.env.RESEND_API_KEY;
+  delete process.env.INQUIRY_EMAIL_TO;
   delete process.env.SLACK_WEBHOOK_URL;
   delete process.env.DISCORD_WEBHOOK_URL;
   spyOn(console, "warn").mockImplementation((...a) => void logs.warn.push(a));
@@ -54,12 +56,22 @@ describe("submitInquiry", () => {
     expect(logs.warn[0][0]).toBe("INQUIRY_DROPPED_HONEYPOT");
   });
 
-  test("채널이 없으면 로그에만 남기고 성공으로 처리한다", async () => {
+  test("채널이 없으면 접수 완료로 안내하지 않고 문의 내용을 오류 로그에 남긴다", async () => {
     respond(() => { throw new Error("should not be called"); });
+    expect(await submitInquiry(form())).toEqual({ status: "failed" });
+    expect(logs.error[0].slice(0, 2)).toEqual(["LEAD_NOT_DELIVERED", "no channel configured"]);
+    expect(JSON.parse(String(logs.error[0][2]))).toMatchObject({ company: "ACME", email: "a@b.co.kr" });
+  });
+
+  test("메일만 설정해도 접수되고, API 키와 받는 주소는 로그에 남지 않는다", async () => {
+    respond(() => Response.json({ id: "email-id" }));
+    process.env.RESEND_API_KEY = "re_secret";
+    process.env.INQUIRY_EMAIL_TO = "owner@taco.test";
     const result = await submitInquiry(form());
     expect(result).toEqual({ status: "success", inquiryId: expect.stringMatching(/^[0-9a-f]{8}$/) });
-    expect(logs.warn[0][0]).toBe("INQUIRY_LOG_ONLY");
-    expect(JSON.parse(String(logs.warn[0][1]))).toMatchObject({ company: "ACME", email: "a@b.co.kr" });
+    expect(fetchCalls).toEqual(["https://api.resend.com/emails"]);
+    expect(JSON.parse(String(logs.info[0][0]))).toMatchObject({ channels: ["email"], failed: [] });
+    expect(JSON.stringify(logs)).not.toMatch(/re_secret|owner@taco\.test/);
   });
 
   test("설정된 채널이 모두 실패하면 failed를 돌려주고 문의 내용을 오류 로그에 남긴다", async () => {
