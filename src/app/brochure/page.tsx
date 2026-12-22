@@ -166,21 +166,21 @@ export default function Brochure() {
             </div>
           ))}
         </dl>
-        {checklist?.kind === "lists" ? (
+        {checklist?.kind === "answers" ? (
           <div className="mt-9">
             <Title eyebrow={checklist.eyebrow}>{checklist.title}</Title>
             <div className="mt-4 grid grid-cols-2 gap-x-8 gap-y-4">
               {checklist.groups.map((group) => (
                 <div key={group.title}>
                   <h3 className="border-b border-[#ddd] pb-1 text-[12.5px] font-bold text-black">{group.title}</h3>
-                  <ul className="mt-1.5 space-y-1 text-[11.5px] leading-[1.6]">
+                  <dl className="mt-1.5 space-y-1.5 text-[11px] leading-[1.55]">
                     {group.items.map((item) => (
-                      <li key={item} className="flex gap-2">
-                        <span aria-hidden="true" className="mt-[0.3em] size-[2.6mm] shrink-0 border border-[#888]" />
-                        <span>{keepTogether(item)}</span>
-                      </li>
+                      <div key={item.question}>
+                        <dt className="font-medium text-black">{keepTogether(item.question)}</dt>
+                        <dd className="text-[#555]">{keepTogether(item.answer)}</dd>
+                      </div>
                     ))}
-                  </ul>
+                  </dl>
                 </div>
               ))}
             </div>

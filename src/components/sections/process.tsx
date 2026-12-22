@@ -16,7 +16,7 @@ export function Process() {
             key={step.title}
             className="grid grid-cols-[2.5rem_1fr] items-baseline border-b border-line py-5 md:grid-cols-12 md:gap-x-6 lg:block lg:border-b-0 lg:border-t lg:pt-5 lg:pb-0"
           >
-            <span aria-hidden="true" className="font-mono text-[13px] text-ink-muted md:col-span-3 lg:block">
+            <span aria-hidden="true" className="font-mono text-[13px] text-accent md:col-span-3 lg:block">
               {String(i + 1).padStart(2, "0")}
             </span>
             <div className="md:col-span-9 lg:mt-3">

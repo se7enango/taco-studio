@@ -1,12 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono, Newsreader, Noto_Sans_KR, Noto_Serif_KR } from "next/font/google";
+import { JetBrains_Mono, Newsreader, Noto_Sans_KR } from "next/font/google";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { META, SITE } from "@/content/site";
 import "./globals.css";
 
-// 한글 폰트는 Google Fonts가 유니코드 범위별로 잘라 제공하므로, 페이지에 쓰인 조각만 내려받습니다.
-// 조각이 많아 미리 불러오기(preload)는 하지 않습니다.
+// 본문용 고딕과 제목용 명조는 사이트에 쓰인 글자만 담은 파일(bun run font:subset으로 생성)을 씁니다.
+// 문구를 고치고 다시 만들지 않으면 bun test(src/content/display-text.test.ts)가 빠진 글자를 알려 줍니다.
+const bodySans = localFont({
+  src: "./fonts/noto-sans-kr-body.woff2",
+  variable: "--font-body-sans",
+  weight: "400 700",
+  display: "swap",
+});
+
+// 방문자가 문의 양식에 입력한 글자처럼 위 파일에 없는 글자만 Google Fonts에서 조각으로 받아 옵니다.
 const notoSansKr = Noto_Sans_KR({
   variable: "--font-noto-sans-kr",
   subsets: ["latin"],
@@ -14,21 +22,11 @@ const notoSansKr = Noto_Sans_KR({
   preload: false,
 });
 
-// 제목용 명조는 제목에 쓰인 글자만 담은 파일(bun run font:subset으로 생성)을 씁니다.
-// 제목 문구를 고치고 다시 만들지 않으면 bun test(src/content/display-text.test.ts)가 빠진 글자를 알려 주고,
-// 그대로 배포되더라도 빠진 글자는 아래 전체 폰트에서 그 글자가 든 조각만 받아 와 같은 글꼴로 보입니다.
 const displaySerif = localFont({
   src: "./fonts/noto-serif-kr-display.woff2",
   variable: "--font-display-serif",
   weight: "400 500",
   display: "swap",
-});
-
-const notoSerifKr = Noto_Serif_KR({
-  variable: "--font-noto-serif-kr",
-  subsets: ["latin"],
-  display: "swap",
-  preload: false,
 });
 
 // 워드마크(Taco Studio, 600)에만 쓰므로 한 굵기만 받고, 첫 화면 스크립트와 겹치지 않도록 미리 불러오지 않습니다.
@@ -86,7 +84,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="ko"
-      className={`${notoSansKr.variable} ${displaySerif.variable} ${notoSerifKr.variable} ${newsreader.variable} ${jetbrainsMono.variable}`}
+      className={`${bodySans.variable} ${notoSansKr.variable} ${displaySerif.variable} ${newsreader.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen">
         <a

@@ -58,16 +58,18 @@ function layout({ title, preheader, body, footer }: Layout): string {
 </style>
 </head>
 <body class="bg" style="margin:0;padding:0;background:#f3f3f1;-webkit-text-size-adjust:100%;">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;">${escapeHtml(preheader)}</div>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">${escapeHtml(preheader)}</div>
 <table role="presentation" class="bg" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f3f3f1;">
 <tr><td align="center" style="padding:32px 12px;">
+<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
 <table role="presentation" class="card" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background:#ffffff;border:1px solid #e2e2df;border-radius:8px;font-family:${FONT};">
-<tr><td class="pad" style="padding:24px 32px;background:#0a0a0a;border-radius:7px 7px 0 0;font-family:${SERIF};font-size:20px;font-weight:600;color:#fafafa;">${escapeHtml(SITE.name)}</td></tr>
+<tr><td class="pad" bgcolor="#0a0a0a" style="padding:24px 32px;background:#0a0a0a;border-radius:7px 7px 0 0;font-family:${SERIF};font-size:20px;font-weight:600;color:#fafafa;">${escapeHtml(SITE.name)}</td></tr>
 <tr><td class="pad" style="padding:32px;">
 ${body}
 </td></tr>
 <tr><td class="pad line muted" style="padding:20px 32px;border-top:1px solid #e2e2df;font-size:12px;line-height:1.7;color:#6b6b6b;word-break:keep-all;">${footer}</td></tr>
 </table>
+<!--[if mso]></td></tr></table><![endif]-->
 </td></tr>
 </table>
 </body>
@@ -78,8 +80,9 @@ function heading(text: string): string {
   return `<h1 class="ink" style="margin:0;font-size:22px;line-height:1.45;font-weight:700;color:#0a0a0a;word-break:keep-all;">${escapeHtml(text)}</h1>`;
 }
 
+/** Outlook은 링크의 안쪽 여백과 배경을 무시하므로, 배경색은 표의 칸에 넣습니다. */
 function button(href: string, label: string): string {
-  return `<a class="btn" href="${escapeHtml(href)}" style="display:inline-block;margin:0 8px 8px 0;padding:13px 22px;background:#0a0a0a;border-radius:4px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;">${escapeHtml(label)}</a>`;
+  return `<td class="btn" bgcolor="#0a0a0a" style="background:#0a0a0a;border-radius:4px;"><a class="btn" href="${escapeHtml(href)}" style="display:inline-block;padding:13px 22px;background:#0a0a0a;border-radius:4px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;">${escapeHtml(label)}</a></td>`;
 }
 
 /** 담당자 알림. 입력값은 모두 이스케이프하므로 HTML이나 링크로 동작하지 않습니다. 답장하면 문의자에게 갑니다. */
@@ -107,7 +110,7 @@ export function toEmailPayload(inquiry: Inquiry, to: string) {
     inquiry.phone && button(`tel:${inquiry.phone.replace(/[^0-9+]/g, "")}`, "전화 걸기"),
   ]
     .filter(Boolean)
-    .join("");
+    .join('<td width="8"></td>');
 
   const html = layout({
     title: `${inquiryTitle(inquiry)} ${inquiry.company}`,
@@ -116,8 +119,8 @@ export function toEmailPayload(inquiry: Inquiry, to: string) {
 ${heading(inquiry.company)}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:20px;">${rows}</table>
 <p class="muted" style="margin:28px 0 8px;font-size:13px;line-height:1.6;color:#6b6b6b;">문의 내용</p>
-<div class="box body" style="padding:16px 18px;background:#f8f8f6;border:1px solid #ececea;border-radius:4px;font-size:15px;line-height:1.75;color:#262626;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;">${escapeHtml(message)}</div>
-${actions ? `<div style="margin-top:28px;">${actions}</div>` : ""}`,
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="box body" style="padding:16px 18px;background:#f8f8f6;border:1px solid #ececea;border-radius:4px;font-size:15px;line-height:1.75;color:#262626;word-break:keep-all;overflow-wrap:anywhere;">${escapeHtml(message).replace(/\n/g, "<br>")}</td></tr></table>
+${actions ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:28px;"><tr>${actions}</tr></table>` : ""}`,
     footer: canReply
       ? "이 메일에 바로 답장해도 문의자에게 전달됩니다. 답장하면 지금 쓰는 메일 주소가 문의자에게 보입니다."
       : "문의자의 이메일 형식이 특이해 답장 주소를 넣지 못했습니다. 위 이메일 주소를 확인해 직접 보내 주세요.",
