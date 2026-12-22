@@ -12,7 +12,7 @@ import { buildJsonLd, serializeJsonLd } from "@/lib/json-ld";
 export default function Home() {
   return (
     <>
-      <SiteHeader />
+      <SiteHeader current="home" />
       <main id="main" tabIndex={-1} className="outline-hidden">
         <Hero />
         <Preview />

@@ -7,7 +7,7 @@ import { keepTogether } from "@/lib/typography";
  * 납품하는 사내 AI 포털의 화면 예시. 그림이 아니라 HTML로 그려 글자가 선명하고 화면 낭독기도 읽을 수 있습니다.
  * 실제로 입력할 수 있는 것처럼 보이지 않도록 입력창과 버튼은 만들지 않습니다.
  */
-function PortalMock() {
+export function PortalMock() {
   const { mock } = PREVIEW;
   return (
     <figure aria-labelledby="preview-caption">

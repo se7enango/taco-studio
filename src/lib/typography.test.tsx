@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
-import { keepTogether } from "./typography";
+import { keepTogether, splitClauses } from "./typography";
 
 const html = (text: string) => renderToStaticMarkup(<>{keepTogether(text)}</>);
 const strip = (markup: string) => markup.replace(/<[^>]+>/g, "");
@@ -25,4 +25,9 @@ describe("keepTogether", () => {
       expect(strip(html(text))).toBe(text);
     }
   });
+});
+
+test("큰 제목은 쉼표 뒤에서만 나누고, 이어 붙이면 원문과 같다", () => {
+  expect(splitClauses("멈추면 안 되는 시스템, 이어서 맡습니다")).toEqual(["멈추면 안 되는 시스템,", "이어서 맡습니다"]);
+  expect(splitClauses("쉼표 없는 제목")).toEqual(["쉼표 없는 제목"]);
 });

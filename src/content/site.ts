@@ -1,7 +1,7 @@
 /**
  * 사이트의 모든 문구와 약속은 이 파일 하나에서 관리합니다.
  * 페이지, 메타데이터, JSON-LD, 문의 알림이 모두 여기서 값을 읽으므로
- * "당일 vs 24시간", "14일 vs 평균 14일" 같은 불일치가 다시 생기지 않습니다.
+ * "당일 vs 24시간" 같은 불일치가 다시 생기지 않습니다.
  *
  * `// OWNER-CONFIRM` 표시가 붙은 문장은 기존 사이트의 주장을 풀어 쓴 것입니다.
  * 출시 전에 사실인지 확인하고, 사실이 아니면 삭제해 주세요.
@@ -11,7 +11,7 @@
  * - 회신 시간(SITE.replyPromise): 첫 화면 안내문, 제출 버튼 아래 (접수 완료 화면 제외)
  * - '엔지니어가 직접': 첫 화면 안내문, 문의 섹션 제목
  * - NDA: 보안 섹션의 '기밀 유지'와 그 아래 링크, 문의 양식 체크박스
- * - 사전 점검: 진행 과정 2단계, 보안 섹션 머리말
+ * - 구축 기간: 숫자로 약속하지 않습니다. 장비 조달과 보안성 검토에 따라 크게 달라지므로 DELIVERY 문구만 씁니다.
  * - 기밀 정보 안내('기밀 정보는 빼고'): 문의 내용 입력 안내
  * - '100%': 서비스 B 조건표, FAQ 소스코드 답변
  * 문구를 더할 때 이 표현이 다른 곳에 또 들어가지 않는지 확인해 주세요.
@@ -26,8 +26,8 @@ import type { InquirySource, InquiryType } from "@/lib/contact/schema";
 /** 회신 약속. 당일 회신을 보장할 수 있다면 여기 값만 바꾸면 사이트 전체에 반영됩니다. */
 export const REPLY = { basis: "영업일 기준", value: "24시간" } as const; // OWNER-CONFIRM
 
-/** 온프레미스 AI 구축 기간. */
-export const DELIVERY = { prefix: "평균", value: "14일" } as const;
+/** 온프레미스 AI 구축 일정. 점검 전에는 기간을 숫자로 약속하지 않습니다. */
+export const DELIVERY = { short: "사전 점검 후 확정" } as const;
 
 /** 맞춤 개발 산출물 인계 범위. 기존 사이트는 '산출물 100% 인계'까지만 말했습니다. */
 const CUSTOM_HANDOVER = "소스코드를 포함한 개발 산출물"; // OWNER-CONFIRM
@@ -36,9 +36,8 @@ export const SITE = {
   name: "Taco Studio",
   domain: "taco-studio.ai",
   url: "https://taco-studio.ai",
-  tagline: "폐쇄망 온프레미스 AI 구축, 맞춤 소프트웨어·AI 개발",
+  tagline: "폐쇄망 온프레미스 AI 구축, 시스템 구축(SI), 운영·유지보수(SM)",
   replyPromise: `${REPLY.basis} ${REPLY.value} 이내`,
-  deliveryAvg: `${DELIVERY.prefix} ${DELIVERY.value}`,
   /** 공개 문의 이메일. 값을 넣으면 문의 섹션·오류 안내·JSON-LD에 표시됩니다. */
   contactEmail: undefined as string | undefined,
   /** 사업자 정보. 입력된 항목만 푸터에 표시됩니다. */
@@ -59,9 +58,9 @@ export const SITE = {
 export const HEADLINE = ["우리는 소프트웨어와 인공지능을", "정직하게 그리고 확실하게 만듭니다."] as const;
 
 export const META = {
-  title: "폐쇄망 온프레미스 AI 구축 · 맞춤 소프트웨어 개발 | Taco Studio",
-  description: `인터넷이 차단된 사내망에서만 동작하는 로컬 LLM과 사내 문서 검색 포털을 고정 견적으로, ${SITE.deliveryAvg} 만에 구축합니다. 맞춤 소프트웨어·AI 개발은 전담 엔지니어가 직접 맡습니다. ${SITE.replyPromise} 엔지니어 회신.`,
-  ogDescription: `사내망 안에서만 동작하는 로컬 LLM과 사내 문서 검색 포털을 ${SITE.deliveryAvg} 만에 구축합니다. 고정 견적, 엔지니어 직접 회신.`,
+  title: "폐쇄망 온프레미스 AI 구축 · SI · 시스템 유지보수 | Taco Studio",
+  description: `인터넷이 차단된 사내망에서만 동작하는 로컬 LLM과 사내 문서 검색 포털을 구축합니다. 업무 시스템 구축(SI)과 다른 업체가 만든 시스템의 운영·유지보수(SM)까지 맡습니다. ${SITE.replyPromise} 엔지니어 회신.`,
+  ogDescription: "사내망 안에서만 동작하는 AI 구축부터 업무 시스템 구축과 운영·유지보수까지. 엔지니어가 직접 회신합니다.",
   keywords: [
     "온프레미스 AI",
     "폐쇄망 AI",
@@ -73,22 +72,18 @@ export const META = {
     "RAG 구축",
     "사내 챗봇",
     "AI 외주 개발",
-    "소프트웨어 외주 개발",
-    "FDE",
+    "SI 업체",
+    "업무 시스템 구축",
+    "시스템 유지보수",
+    "SM 업체",
+    "타사 시스템 인수",
     "Taco Studio",
   ],
 };
 
 /* -------------------------------------------------------------------------- */
-/* 내비게이션 · CTA                                                             */
+/* CTA                                                                        */
 /* -------------------------------------------------------------------------- */
-
-export const NAV = [
-  { href: "#services", label: "서비스" },
-  { href: "#process", label: "진행 과정" },
-  { href: "#security", label: "보안" },
-  { href: "#faq", label: "자주 묻는 질문" },
-] as const;
 
 /** 각 CTA의 위치. 문의 알림에 '진입 경로'로 함께 전달됩니다. 키는 schema.ts의 INQUIRY_SOURCES와 같아야 합니다. */
 export const CTA_SOURCES: Record<InquirySource, string> = {
@@ -97,10 +92,16 @@ export const CTA_SOURCES: Record<InquirySource, string> = {
   preview: "화면 예시",
   "service-onprem": "서비스 A 카드",
   "service-custom": "서비스 B 카드",
+  "service-sm": "서비스 C 카드",
   "services-undecided": "서비스 하단",
   process: "진행 과정",
   security: "보안 섹션(NDA 먼저)",
   faq: "자주 묻는 질문",
+  "page-onprem": "AI 구축 페이지",
+  "page-si": "시스템 구축 페이지",
+  "page-sm": "운영·유지보수 페이지",
+  "page-security": "보안 페이지",
+  "page-about": "소개 페이지",
   link: "공유 링크(?type=)",
   direct: "직접 접근",
 };
@@ -110,8 +111,7 @@ export const CTA_SOURCES: Record<InquirySource, string> = {
 /* -------------------------------------------------------------------------- */
 
 export const HERO = {
-  label: SITE.tagline,
-  summary: `외부 인터넷과 분리된 사내망에 로컬 LLM과 사내 문서 검색 포털을 ${SITE.deliveryAvg} 만에, 고정 견적으로 구축합니다. 맞춤 소프트웨어·AI 개발은 전담 엔지니어가 고객 현장에 들어가 맡습니다.`,
+  summary: "외부로 자료를 내보낼 수 없는 회사에 사내망 전용 AI를 구축합니다. 필요한 업무 시스템을 만들고, 이미 쓰고 있는 시스템의 운영과 유지보수도 맡습니다.",
   primaryCta: "상담 요청하기",
   secondaryCta: "화면 예시 보기",
   reassurance: `${SITE.replyPromise}에 엔지니어가 직접 회신합니다.`,
@@ -145,8 +145,7 @@ export const PREVIEW = {
   },
   caption: "화면 예시입니다. 질문과 답변, 문서 이름은 설명을 위해 만든 것이며 실제 화면과 다를 수 있습니다.",
   facts: [
-    // OWNER-CONFIRM: '평균 14일'이 포함하는 기간 (PROCESS.note와 함께 수정)
-    { term: "구축 기간", value: SITE.deliveryAvg, description: "현장 구축 시작부터 포털 인계까지" },
+    { term: "일정", value: DELIVERY.short, description: "장비와 보안 절차를 확인한 뒤 단계별로 정합니다" },
     { term: "계약", value: "고정 견적", description: "확정한 범위 안에서는 금액이 바뀌지 않습니다" },
     { term: "동작 환경", value: "사내망 안에서만", description: "인터넷이나 클라우드 AI를 호출하지 않습니다" },
   ],
@@ -155,8 +154,10 @@ export const PREVIEW = {
   cta: "우리 회사 문서로도 되는지 물어보기",
 };
 
+export type ServiceId = Exclude<InquiryType, "undecided">;
+
 export type ServiceCard = {
-  id: Exclude<InquiryType, "undecided">;
+  id: ServiceId;
   code: string;
   title: string;
   summary: string;
@@ -168,22 +169,16 @@ export type ServiceCard = {
   cta: string;
 };
 
-/*
- * 예전 '세 가지 장벽' 섹션의 내용은 카드로 옮겼습니다.
- * - 기밀 자료를 외부 AI에 넣을 수 없음 → A '이런 조직에 맞습니다' 첫 줄
- * - 장비를 들여도 현업에서 쓰지 못함 → A 셋째 줄
- * - AI 엔지니어 채용이 느리고 비쌈 → B '이런 조직에 맞습니다' 첫 줄, '진행 방식' 셋째 줄
- */
 export const SERVICES = {
   eyebrow: "서비스",
-  title: "두 가지 방식으로 일합니다",
-  lead: "사내망에서 쓸 AI 포털이 필요하면 A, 새로 만들 소프트웨어나 AI 기능이 있다면 B입니다.",
+  title: "만들고, 연결하고, 계속 돌아가게 합니다",
+  lead: "사내망에서 쓸 AI가 필요하면 A, 새 시스템이 필요하면 B, 이미 쓰는 시스템을 맡길 곳을 찾는다면 C입니다. 필요한 만큼 묶어서 맡기셔도 됩니다.",
   cards: [
     {
       id: "onprem",
-      code: "A · 턴키 납품",
+      code: "A · AI 구축",
       title: "폐쇄망 온프레미스 AI 구축",
-      summary: "사내망 안에서만 동작하는 AI 환경을 장비 선정부터 사내 포털까지 한 번에 납품합니다.",
+      summary: "사내망 안에서만 동작하는 AI 환경을 장비 선정부터 사내 포털까지 한 번에 구축합니다.",
       fitTitle: "이런 조직에 맞습니다",
       fit: [
         "망분리나 보안 규정 때문에 ChatGPT 같은 외부 AI에 사내 자료를 넣을 수 없는 조직",
@@ -198,59 +193,83 @@ export const SERVICES = {
         "실제 업무 질문으로 동작을 확인한 뒤 운영 담당자에게 인계", // OWNER-CONFIRM
       ],
       terms: [
-        { term: "기간", value: SITE.deliveryAvg },
+        { term: "일정", value: DELIVERY.short },
         { term: "계약", value: "고정 견적" },
         { term: "소스코드", value: "미포함 (컴파일된 바이너리로 설치)" },
         { term: "장비", value: "고객사 구매, 보유 서버 활용 검토" }, // OWNER-CONFIRM
       ],
-      cta: "온프레미스 AI 구축 문의",
+      cta: "AI 구축 문의",
     },
     {
       id: "custom",
-      code: "B · 현장 투입형 개발",
-      title: "맞춤 소프트웨어·AI 개발",
-      summary: "만들 것은 분명한데 맡길 개발팀이 없을 때, 전담 엔지니어가 요구사항 정리부터 배포까지 맡습니다.",
+      code: "B · SI",
+      title: "맞춤 시스템 구축",
+      summary: "업무 시스템, 웹과 앱, 시스템 연동, AI 기능까지 요구사항 정리부터 배포까지 맡습니다.",
       fitTitle: "이런 조직에 맞습니다",
       fit: [
-        "AI·개발 인력을 새로 뽑기엔 채용 기간과 고정 인건비가 부담되는 조직",
-        "흩어진 사내 데이터를 모아 정리할 파이프라인이 필요한 조직",
-        "사내 AI 챗봇이나 업무 자동화 에이전트를 만들고 싶은 조직",
-        "새 웹 서비스나 앱을 처음부터 개발해야 하는 조직",
+        "만들 것은 분명한데 맡길 개발팀이 없는 조직",
+        "엑셀과 수작업으로 하던 업무를 시스템으로 옮기려는 조직",
+        "따로 쓰는 시스템과 흩어진 데이터를 연결해야 하는 조직",
+        "쓰던 시스템에 AI 챗봇이나 업무 자동화를 붙이고 싶은 조직",
       ],
       scopeTitle: "진행 방식",
       scope: [
         "요구사항 명세를 함께 작성하며 시작",
         "스프린트마다 동작하는 결과물을 보여 드리고, 의견을 다음 스프린트에 반영",
-        "전담 FDE(현장 투입형 엔지니어)가 필요한 기간에 합류해 배포까지 직접 구현",
+        "필요한 기간에는 엔지니어가 고객 현장에 들어가 배포까지 직접 구현",
       ],
       terms: [
-        { term: "기간", value: "범위에 따라 협의" },
+        { term: "일정", value: "범위에 따라 협의" },
         { term: "계약", value: "스프린트 단위 납품" },
         { term: "소스코드", value: "포함 (산출물 100% 인계)" }, // OWNER-CONFIRM: CUSTOM_HANDOVER와 함께 수정
         { term: "환경", value: "고객사 기존 인프라 또는 별도 협의" },
       ],
-      cta: "맞춤 개발 문의",
+      cta: "시스템 구축 문의",
+    },
+    {
+      id: "sm",
+      code: "C · SM",
+      title: "시스템 운영·유지보수",
+      summary: "장애 대응부터 기능 개선까지 맡습니다. 다른 업체가 만든 시스템도 넘겨받아 운영합니다.",
+      fitTitle: "이런 조직에 맞습니다",
+      fit: [
+        "만든 업체와 연락이 닿지 않거나 계약이 끝난 시스템을 쓰는 조직",
+        "담당 개발자가 떠나 고치지 못하는 시스템이 있는 조직",
+        "작은 수정 요청이 계속 쌓이는데 처리할 사람이 없는 조직",
+      ],
+      scopeTitle: "포함 범위",
+      scope: [
+        "소스코드, 서버, 문서 상태를 확인하는 인수 점검",
+        "장애 원인 분석과 복구, 재발 방지 조치",
+        "기능 개선과 화면 수정, 데이터 보정",
+        "상주와 비상주 가운데 업무에 맞는 방식으로 운영",
+      ],
+      terms: [
+        { term: "일정", value: "인수 점검 후 시작" },
+        { term: "계약", value: "기간 단위 운영 계약" }, // OWNER-CONFIRM
+        { term: "소스코드", value: "고객사 소유 유지" }, // OWNER-CONFIRM
+        { term: "대응 시간", value: "계약할 때 협의" },
+      ],
+      cta: "운영·유지보수 문의",
     },
   ] satisfies ServiceCard[],
-  undecided: "어느 쪽이 맞을지 아직 모르겠다면 지금 상황만 알려 주세요.",
+  undecided: "어느 쪽인지 애매하거나 목록에 없는 일이어도 괜찮습니다. 필요한 것을 알려 주시면 맞는 방식을 제안합니다.",
   undecidedCta: "정하지 않고 문의하기",
 };
 
 export type ProcessStep = {
   title: string;
   body?: string;
-  tracks?: { onprem: string; custom: string };
-  /** 온프레미스 트랙 옆에만 붙는 기간 표시 */
-  onpremBadge?: string;
+  tracks?: Record<ServiceId, string>;
 };
 
 export const PROCESS = {
   eyebrow: "진행 과정",
   title: "문의부터 인계까지, 이렇게 진행됩니다",
-  lead: "두 서비스 모두 같은 순서로 진행하며, 견적은 3단계에서 드립니다.",
-  /** 화면에는 trackCodes(A·B)만 보이고, 화면 낭독기는 trackLabels를 읽습니다. */
-  trackCodes: { onprem: "A", custom: "B" },
-  trackLabels: { onprem: "온프레미스 AI 구축", custom: "맞춤 개발" },
+  lead: "세 서비스 모두 같은 순서로 진행하며, 견적은 3단계에서 드립니다.",
+  /** 화면에는 trackCodes(A·B·C)만 보이고, 화면 낭독기는 trackLabels를 읽습니다. */
+  trackCodes: { onprem: "A", custom: "B", sm: "C" } satisfies Record<ServiceId, string>,
+  trackLabels: { onprem: "AI 구축", custom: "시스템 구축", sm: "운영·유지보수" } satisfies Record<ServiceId, string>,
   steps: [
     {
       title: "문의",
@@ -258,7 +277,7 @@ export const PROCESS = {
     },
     {
       title: "회신과 사전 점검",
-      body: "보안 정책, 망 구성, 사용 인원, 대상 문서나 개발 요구사항을 함께 확인합니다.",
+      body: "보안 정책, 망 구성, 사용 인원, 지금 쓰는 시스템과 요구사항을 함께 확인합니다.",
     },
     {
       title: "범위 확정과 견적",
@@ -266,23 +285,23 @@ export const PROCESS = {
       body: "범위, 산출물, 일정을 문서로 정리해 견적을 드립니다. 비용이 달라질 수 있는 요인도 이때 함께 알려 드립니다.",
     },
     {
-      title: "구축·개발",
-      onpremBadge: SITE.deliveryAvg,
+      title: "구축·운영",
       tracks: {
         onprem: "현장에서 설치하고 포털을 구축합니다.",
         custom: "스프린트마다 결과물을 공유합니다.",
+        sm: "시스템을 넘겨받아 운영을 시작합니다.",
       },
     },
     {
-      title: "인계",
+      title: "인계와 이후",
       tracks: {
         onprem: "동작을 함께 확인하고 운영 문서를 넘겨 드립니다.", // OWNER-CONFIRM
         custom: `${CUSTOM_HANDOVER}을 넘겨 드립니다.`,
+        sm: "처리한 내용을 기록으로 남기고 정기적으로 공유합니다.", // OWNER-CONFIRM
       },
     },
   ] satisfies ProcessStep[],
-  // OWNER-CONFIRM: '평균 14일'이 포함하는 기간 (PREVIEW.facts 첫 칸과 함께 수정)
-  note: `${SITE.deliveryAvg}은 현장 구축을 시작한 날부터 포털을 인계하는 날까지입니다. 장비 조달, 계약, 사내 보안성 검토 기간은 포함하지 않으며, 연동할 시스템이 많거나 문서 정리가 먼저 필요하면 더 걸릴 수 있습니다. 확정 일정은 견적서에 적어 드립니다.`,
+  note: "AI 구축 일정은 장비 조달, 보안성 검토, 문서 정리 상태에 따라 크게 달라집니다. 그래서 점검하기 전에는 기간을 약속하지 않고, 확인한 뒤 단계별 일정을 견적서에 적어 드립니다.",
   cta: "문의 남기기",
 };
 
@@ -323,6 +342,7 @@ export const SECURITY = {
   ],
   /** 누르면 문의 양식으로 이동하면서 'NDA 먼저 체결' 체크박스를 켭니다. */
   cta: "상담 전에 NDA부터 체결하기",
+  more: "보안성 검토 항목 보기",
 };
 
 export type FaqItem = { question: string; answer: string; defaultOpen?: boolean };
@@ -337,12 +357,12 @@ export const FAQ = {
         {
           question: "비용은 어떻게 정해지나요?",
           answer:
-            "정해진 가격표는 없습니다. 사용 인원, 연결할 문서 규모, 장비 구성에 따라 달라지므로 범위를 확정한 뒤 견적을 드립니다. 온프레미스 AI 구축은 고정 견적, 맞춤 개발은 스프린트 단위 견적이며, 장비 구매 비용은 별도입니다. 예산 범위를 먼저 알려 주시면 그 안에서 가능한 구성을 제안합니다.", // OWNER-CONFIRM
+            "정해진 가격표는 없습니다. 사용 인원, 연결할 문서 규모, 장비 구성에 따라 달라지므로 범위를 확정한 뒤 견적을 드립니다. 온프레미스 AI 구축은 고정 견적, 시스템 구축은 스프린트 단위, 운영·유지보수는 기간 단위로 견적을 드리며, 장비 구매 비용은 별도입니다. 예산 범위를 먼저 알려 주시면 그 안에서 가능한 구성을 제안합니다.", // OWNER-CONFIRM
           defaultOpen: true,
         },
         {
           question: "소스코드도 넘겨받을 수 있나요?",
-          answer: `서비스에 따라 다릅니다. 온프레미스 AI 구축은 컴파일된 바이너리로 설치되어 소스코드가 포함되지 않고, 운영에 필요한 사용 방법과 문서를 인계합니다. 소스코드를 소유하셔야 한다면 맞춤 개발로 진행하며, 이때는 ${CUSTOM_HANDOVER}을 100% 인계합니다. 인계 항목은 계약서에 명시합니다.`, // OWNER-CONFIRM
+          answer: `서비스에 따라 다릅니다. 온프레미스 AI 구축은 컴파일된 바이너리로 설치되어 소스코드가 포함되지 않고, 운영에 필요한 사용 방법과 문서를 인계합니다. 소스코드를 소유하셔야 한다면 맞춤 시스템 구축으로 진행하며, 이때는 ${CUSTOM_HANDOVER}을 100% 인계합니다. 인계 항목은 계약서에 명시합니다.`, // OWNER-CONFIRM
         },
         {
           question: "GPU 서버가 없어도 되나요? 있는 장비를 써도 되나요?",
@@ -351,7 +371,31 @@ export const FAQ = {
         },
         {
           question: "납품 후 유지보수는 어떻게 되나요?",
-          answer: "새 문서 반영, 모델 교체, 장애 대응처럼 구축 이후에 필요한 지원은 범위와 방식을 계약할 때 함께 정합니다.", // OWNER-CONFIRM
+          answer: "운영·유지보수 계약으로 이어서 맡으실 수 있습니다. 새 문서 반영, 모델 교체, 장애 대응, 기능 개선 가운데 필요한 범위와 대응 시간을 계약할 때 함께 정합니다.", // OWNER-CONFIRM
+        },
+        {
+          question: "구축 기간은 얼마나 걸리나요?",
+          answer:
+            "장비 조달, 사내 보안성 검토, 반입 절차, 문서 정리 상태에 따라 회사마다 크게 다릅니다. 확인하지 않은 채 짧은 기간을 약속드리지 않습니다. 점검을 마치면 장비, 설치, 포털, 인계 단계로 나눠 일정을 적어 드립니다.",
+        },
+      ],
+    },
+    {
+      heading: "운영·유지보수",
+      items: [
+        {
+          question: "다른 업체가 만든 시스템도 맡아 주나요?",
+          answer:
+            "네. 먼저 소스코드, 서버 접근 권한, 남아 있는 문서를 확인하는 인수 점검을 합니다. 점검 결과로 바로 운영할 수 있는 부분과 먼저 고쳐야 할 부분을 나눠 알려 드린 뒤 계약 범위를 정합니다.",
+        },
+        {
+          question: "소스코드나 문서가 없는 시스템도 되나요?",
+          answer:
+            "상태에 따라 다릅니다. 서버에 남은 실행 파일과 데이터베이스로 어디까지 파악할 수 있는지 먼저 확인합니다. 유지보수보다 새로 만드는 편이 낫다고 판단되면 그렇게 말씀드립니다.",
+        },
+        {
+          question: "상주해서 일할 수도 있나요?",
+          answer: "네. 상주와 비상주 모두 가능합니다. 보안 때문에 원격 접속이 막힌 환경이면 상주나 정기 방문으로 진행합니다.",
         },
       ],
     },
@@ -391,14 +435,15 @@ export const FAQ = {
 
 export const INQUIRY_TYPE_LABELS: Record<InquiryType, { title: string; description: string }> = {
   onprem: { title: "폐쇄망 온프레미스 AI 구축", description: "로컬 LLM·사내 문서 검색 포털" },
-  custom: { title: "맞춤 소프트웨어·AI 개발", description: "데이터 파이프라인·AI 챗봇·업무 자동화·웹/앱" },
+  custom: { title: "맞춤 시스템 구축 (SI)", description: "업무 시스템·웹/앱·시스템 연동·AI 기능" },
+  sm: { title: "시스템 운영·유지보수 (SM)", description: "장애 대응·기능 개선·타사 시스템 인수" },
   undecided: { title: "아직 정하지 않았습니다", description: "상황을 듣고 맞는 방식을 함께 정합니다" },
 };
 
 export const CONTACT = {
   eyebrow: "문의",
   title: "엔지니어가 직접 읽고 답합니다",
-  lead: "영업 담당자를 거치지 않고, 실제로 구축하고 개발할 사람이 처음부터 상담합니다.",
+  lead: "영업 담당자를 거치지 않고, 실제로 구축하고 운영할 사람이 처음부터 상담합니다.",
   stepsTitle: "문의 후 진행",
   steps: [
     "남겨 주신 내용을 검토해 이메일로 회신드립니다.",
@@ -424,7 +469,7 @@ export const FORM = {
     phone: { label: "연락처 (선택)", placeholder: "010-0000-0000", hint: "비워 두시면 이메일로만 연락드립니다." },
     message: {
       label: "문의 내용 (선택)",
-      hint: "기밀 정보는 빼고 사용 인원과 망 구성, 원하시는 일정 정도를 적어 주세요.",
+      hint: "기밀 정보는 빼고 지금 상황과 필요한 것, 원하시는 일정 정도를 적어 주세요.",
     },
     nda: { label: "상담 전에 NDA(비밀유지계약)를 먼저 체결하고 싶습니다." },
     consent: { label: "[필수] 개인정보 수집·이용에 동의합니다.", toggle: "내용 보기" },
@@ -434,6 +479,8 @@ export const FORM = {
       "예) 직원 약 200명, 업무망과 인터넷망이 분리된 환경입니다. 사내 규정집과 업무 매뉴얼을 검색하는 AI 포털을 검토 중이며, GPU 서버는 아직 없습니다.",
     custom:
       "예) 엑셀로 하는 견적 업무를 자동화할 사내 웹 도구가 필요합니다. 기존 ERP 데이터와 연동해야 하고, 3개월 안에 쓰기 시작하는 것이 목표입니다.",
+    sm:
+      "예) 5년 전에 외주로 만든 사내 주문 관리 시스템이 있는데 개발사와 계약이 끝났습니다. 소스코드는 있고 문서는 없습니다. 장애 대응과 월 몇 건의 수정이 필요합니다.",
     undecided:
       "예) 사내에 AI를 도입하고 싶은데 어디서부터 시작할지 모르겠습니다. 상황을 설명드리고 의견을 듣고 싶습니다.",
   } satisfies Record<InquiryType, string>,
@@ -461,6 +508,23 @@ export const FORM = {
     reference: "접수 번호",
     again: "다른 문의 남기기",
   },
+};
+
+/** 문의자에게 보내는 접수 확인 메일(src/lib/contact/email.ts). 문의자가 쓴 글은 싣지 않습니다. */
+export const CONFIRMATION_EMAIL = {
+  subject: `[${SITE.name}] 상담 요청을 받았습니다`,
+  title: "상담 요청을 받았습니다",
+  lead: `남겨 주신 내용을 엔지니어가 읽고 ${SITE.replyPromise}에 이메일로 회신드리겠습니다.`,
+  labels: { reference: "접수 번호", type: "문의 분야", receivedAt: "접수 시각" },
+  stepsTitle: "다음 순서",
+  steps: (nda: boolean) => [
+    "담당 엔지니어가 남겨 주신 내용을 검토합니다.",
+    "이메일로 회신드리고, 원하시면 통화나 미팅 일정을 잡습니다.",
+    nda ? "요청하신 대로 NDA 체결 절차부터 안내해 드립니다." : "상세 자료는 NDA를 체결한 뒤에 받습니다. 기밀 자료는 아직 보내지 말아 주세요.",
+  ],
+  replyTo: "더 전하실 내용이 있으면 이 메일에 답장해 주세요.",
+  sendOnly: "발신 전용 메일입니다. 답장은 확인할 수 없으니, 담당 엔지니어의 회신을 받은 뒤 그 메일에 답장해 주세요.",
+  notYou: "상담을 요청한 적이 없다면 이 메일을 무시하셔도 됩니다.",
 };
 
 /* -------------------------------------------------------------------------- */

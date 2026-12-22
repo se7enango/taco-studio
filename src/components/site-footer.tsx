@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { BROCHURE, PAGES } from "@/content/pages";
 import { FOOTER, SITE } from "@/content/site";
 import { keepTogether } from "@/lib/typography";
 import { PrivacyPolicy } from "./privacy-policy";
@@ -19,6 +21,21 @@ export function SiteFooter() {
             <p>{keepTogether(SITE.tagline)}</p>
             <p>{keepTogether(FOOTER.confidentiality)}</p>
           </div>
+          <ul role="list" data-print="hide" className="flex flex-wrap gap-x-5">
+            {PAGES.map((page) => (
+              <li key={page.slug}>
+                <Link href={`/${page.slug}`} className="inline-flex min-h-11 items-center text-ink-body underline-offset-4 hover:text-ink hover:underline">
+                  {page.nav}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <a href={BROCHURE.href} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center text-ink-body underline-offset-4 hover:text-ink hover:underline">
+                {BROCHURE.label}
+                <span className="sr-only"> (새 탭)</span>
+              </a>
+            </li>
+          </ul>
           {business.length > 0 || SITE.contactEmail ? (
             <ul role="list" className="flex flex-wrap gap-x-3 gap-y-1">
               {business.map(([key, value]) => (

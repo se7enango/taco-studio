@@ -28,7 +28,7 @@ export function Process() {
               ) : null}
               {step.tracks ? (
                 <dl className="mt-1 grid grid-cols-[1.25rem_1fr] items-baseline gap-y-1.5 text-[15px] leading-[1.7] lg:text-[14px]">
-                  {(["onprem", "custom"] as const).map((track) => (
+                  {(["onprem", "custom", "sm"] as const).map((track) => (
                     <div key={track} className="contents">
                       <dt className="font-mono text-[12px] text-ink-muted">
                         <span aria-hidden="true">{PROCESS.trackCodes[track]}</span>
@@ -36,11 +36,6 @@ export function Process() {
                       </dt>
                       <dd className="text-ink-body">
                         {keepTogether(step.tracks[track])}
-                        {track === "onprem" && step.onpremBadge ? (
-                          <span className="ml-1.5 inline-block whitespace-nowrap rounded-xs border border-line-strong px-1.5 align-[0.1em] text-[12px] leading-[1.6] text-ink-body">
-                            {step.onpremBadge}
-                          </span>
-                        ) : null}
                       </dd>
                     </div>
                   ))}

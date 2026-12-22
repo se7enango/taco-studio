@@ -1,3 +1,4 @@
+import type { PageContent } from "@/content/pages";
 import { FAQ, SERVICES, SITE } from "@/content/site";
 
 const ORG_ID = `${SITE.url}/#org`;
@@ -12,7 +13,7 @@ export function buildJsonLd() {
         "@id": ORG_ID,
         name: SITE.name,
         url: SITE.url,
-        description: "폐쇄망 온프레미스 AI 구축 및 맞춤 소프트웨어·AI 개발",
+        description: SITE.tagline,
         ...(SITE.contactEmail ? { email: SITE.contactEmail } : {}),
       },
       ...SERVICES.cards.map((card) => ({
@@ -32,6 +33,36 @@ export function buildJsonLd() {
           })),
         ),
       },
+    ],
+  };
+}
+
+/** 상세 페이지용. 검색 결과에 경로를 보여 주고, 서비스 페이지면 서비스 정보도 담습니다. */
+export function buildPageJsonLd(page: PageContent) {
+  const url = `${SITE.url}/${page.slug}`;
+  const isService = page.slug !== "security" && page.inquiry !== "undecided";
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: SITE.name, item: SITE.url },
+          { "@type": "ListItem", position: 2, name: page.nav, item: url },
+        ],
+      },
+      ...(isService
+        ? [
+            {
+              "@type": "Service",
+              name: page.meta.title,
+              description: page.meta.description,
+              url,
+              provider: { "@type": "Organization", "@id": ORG_ID, name: SITE.name },
+              areaServed: "KR",
+            },
+          ]
+        : []),
     ],
   };
 }

@@ -1,11 +1,11 @@
 import { Fragment } from "react";
 import { SECURITY } from "@/content/site";
 import { CrossIcon } from "@/components/ui/icons";
-import { Arrow, TextLink } from "@/components/ui/links";
+import { Arrow, PageLink, TextLink } from "@/components/ui/links";
 import { Indented, labelClass, Section } from "@/components/ui/section";
 import { keepTogether } from "@/lib/typography";
 
-function DataFlowDiagram() {
+export function DataFlowDiagram() {
   const { diagram } = SECURITY;
   return (
     <figure>
@@ -58,9 +58,12 @@ export function Security() {
             </div>
           ))}
         </dl>
-        <TextLink cta="security" nda className="mt-10">
-          {SECURITY.cta}
-        </TextLink>
+        <div className="mt-10 flex flex-wrap gap-x-8">
+          <PageLink href="/security">{SECURITY.more}</PageLink>
+          <TextLink cta="security" nda>
+            {SECURITY.cta}
+          </TextLink>
+        </div>
       </Indented>
     </Section>
   );

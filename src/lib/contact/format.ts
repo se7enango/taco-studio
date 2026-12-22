@@ -1,4 +1,4 @@
-import { CTA_SOURCES, INQUIRY_TYPE_LABELS, SITE } from "@/content/site";
+import { CTA_SOURCES, INQUIRY_TYPE_LABELS } from "@/content/site";
 import { MIN_ELAPSED_MS, type InquiryInput } from "./schema";
 
 export type Inquiry = InquiryInput & {
@@ -48,7 +48,8 @@ export function escapeDiscord(value: string): string {
   return value.replace(/[\\*_~`|>[\]()#-]/g, "\\$&");
 }
 
-function headerLines(inquiry: Inquiry): [string, string][] {
+/** 알림에 싣는 항목과 값. 채널마다 문법에 맞게 이스케이프해서 씁니다. */
+export function headerLines(inquiry: Inquiry): [string, string][] {
   const person = inquiry.title ? `${inquiry.name} / ${inquiry.title}` : inquiry.name;
   const lines: [string, string][] = [
     ["문의 분야", INQUIRY_TYPE_LABELS[inquiry.inquiryType].title],
@@ -67,31 +68,8 @@ function headerLines(inquiry: Inquiry): [string, string][] {
   return lines;
 }
 
-function title(inquiry: Inquiry) {
+export function inquiryTitle(inquiry: Inquiry) {
   return `[Taco Studio 상담 요청] #${inquiry.id}`;
-}
-
-/** 알림 메일의 보내는 주소. Resend에서 인증한 도메인이어야 합니다. */
-export const EMAIL_FROM = `${SITE.name} <notify@${SITE.domain}>`;
-
-/**
- * 답장 주소로 써도 메일 서비스가 거절하지 않을 만한 주소.
- * 입력 검증(EMAIL_PATTERN)은 느슨하므로, 여기에 맞지 않으면 답장 주소만 빼고 알림은 그대로 보냅니다.
- */
-const REPLY_TO_PATTERN = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
-
-/** Resend 메일. 서식 없는 글로만 보내므로 입력값에 든 HTML은 동작하지 않습니다. 답장하면 문의자에게 갑니다. */
-export function toEmailPayload(inquiry: Inquiry, to: string) {
-  const body = headerLines(inquiry)
-    .map(([label, value]) => `${label}: ${value}`)
-    .join("\n");
-  return {
-    from: EMAIL_FROM,
-    to: [to],
-    subject: `${title(inquiry)} ${inquiry.company}`,
-    text: `${body}\n\n내용:\n${inquiry.message || "(없음)"}`,
-    ...(REPLY_TO_PATTERN.test(inquiry.email) ? { reply_to: inquiry.email } : {}),
-  };
 }
 
 export function toSlackPayload(inquiry: Inquiry) {
@@ -99,7 +77,7 @@ export function toSlackPayload(inquiry: Inquiry) {
     .map(([label, value]) => `${label}: ${escapeSlack(value)}`)
     .join("\n");
   return {
-    text: `${title(inquiry)}\n${body}`,
+    text: `${inquiryTitle(inquiry)}\n${body}`,
     unfurl_links: false,
     unfurl_media: false,
   };
@@ -111,7 +89,7 @@ export function toDiscordPayload(inquiry: Inquiry) {
     .map(([label, value]) => `${label}: ${escapeDiscord(value)}`)
     .join("\n");
   return {
-    content: truncate(`${title(inquiry)}\n${body}`, DISCORD_CONTENT_LIMIT),
+    content: truncate(`${inquiryTitle(inquiry)}\n${body}`, DISCORD_CONTENT_LIMIT),
     embeds: [{ title: "내용", description: truncate(escapeDiscord(inquiry.message) || "(없음)", DISCORD_EMBED_LIMIT) }],
     allowed_mentions: { parse: [] as string[] },
   };

@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function NotFound() {
   return (
     <>
-      <SiteHeader base="/" />
+      <SiteHeader contactHref="/#contact" />
       <main id="main" tabIndex={-1} className="outline-hidden">
         <section
           aria-labelledby="not-found-title"

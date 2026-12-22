@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { ctaAttributes, type CtaIntent } from "@/lib/contact/cta";
 
@@ -19,6 +20,31 @@ export function Arrow({ direction = "right" }: { direction?: "right" | "down" })
 const focusRing =
   "outline-hidden focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas";
 
+const textLink = `inline-flex min-h-11 items-center text-[15px] font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-ink ${focusRing} rounded-xs`;
+
+/** 사이트 안의 다른 페이지로 가는 글자 링크 */
+export function PageLink({ href, className = "", children }: { href: string; className?: string; children: ReactNode }) {
+  return (
+    <Link href={href} className={`${textLink} ${className}`}>
+      <span>
+        {children}
+        {"\u00a0"}
+        <Arrow />
+      </span>
+    </Link>
+  );
+}
+
+/** 새 탭에서 여는 파일(소개서 PDF 등) */
+export function FileLink({ href, className = "", children }: { href: string; className?: string; children: ReactNode }) {
+  return (
+    <a href={href} target="_blank" rel="noopener" className={`${textLink} ${className}`}>
+      {children}
+      <span className="sr-only"> (새 탭)</span>
+    </a>
+  );
+}
+
 export function TextLink({
   href = "#contact",
   cta,
@@ -32,7 +58,7 @@ export function TextLink({
     <a
       href={href}
       {...ctaAttributes({ cta, inquiry, nda })}
-      className={`inline-flex min-h-11 items-center text-[15px] font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-ink ${focusRing} rounded-xs ${className}`}
+      className={`${textLink} ${className}`}
     >
       {/* 줄이 바뀌어도 화살표가 마지막 단어 옆에 붙어 있도록 한 덩어리로 감쌉니다. */}
       <span>
@@ -48,6 +74,7 @@ export function ButtonLink({
   href = "#contact",
   cta,
   inquiry,
+  nda,
   variant = "solid",
   className = "",
   children,
@@ -59,7 +86,7 @@ export function ButtonLink({
   return (
     <a
       href={href}
-      {...ctaAttributes({ cta, inquiry })}
+      {...ctaAttributes({ cta, inquiry, nda })}
       className={`inline-flex h-12 items-center justify-center gap-2 rounded-sm px-6 text-[15px] font-semibold transition-colors ${look} ${focusRing} ${className}`}
     >
       {children}

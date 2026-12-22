@@ -15,6 +15,8 @@
   /* 입력 안내(placeholder)처럼 본문보다 한 단계 옅은 글자 */
   --color-ink-faint: #8f8f8f;
   --color-danger: #fda4af;
+  /* 강조색. 서비스 구분, 단계 번호, 현재 메뉴처럼 길잡이가 되는 곳에만 씁니다. */
+  --color-accent: #e3b778;
 }
 
 @theme inline {
@@ -103,6 +105,7 @@
     --color-ink: #000;
     --color-ink-body: #111;
     --color-ink-muted: #444;
+    --color-accent: #7a5200;
   }
 
   /* 인쇄본은 내부 보고(품의)용 자료로 쓰이므로 버튼·양식은 빼고 내용만 남깁니다. */
