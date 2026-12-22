@@ -1,7 +1,7 @@
 "use server";
 
 import { isSuspectedBot, type Inquiry } from "@/lib/contact/format";
-import { notify } from "@/lib/contact/notify";
+import { notify, sendConfirmation } from "@/lib/contact/notify";
 import { hasErrors, parseInquiryForm, validateInquiry, type FieldErrors } from "@/lib/contact/schema";
 
 export type SubmitResult =
@@ -44,6 +44,8 @@ export async function submitInquiry(formData: FormData): Promise<SubmitResult> {
     return { status: "failed" };
   }
 
+  const confirmation = await sendConfirmation(inquiry);
+
   console.info(
     JSON.stringify({
       evt: "INQUIRY_DELIVERED",
@@ -53,6 +55,7 @@ export async function submitInquiry(formData: FormData): Promise<SubmitResult> {
       suspectedBot: isSuspectedBot(inquiry),
       channels: result.delivered,
       failed: result.failed,
+      confirmation,
     }),
   );
   return { status: "success", inquiryId: id };

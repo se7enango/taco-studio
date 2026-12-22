@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { keepTogether } from "@/lib/typography";
 
 /** 머리글·섹션·바닥글이 같은 세로선에 서도록 모든 페이지 열이 쓰는 폭과 좌우 여백 */
-export const pageColumn = "mx-auto max-w-5xl px-5 sm:px-6";
+export const pageColumn = "mx-auto max-w-6xl px-5 sm:px-6";
 
 /** 작은 회색 라벨(섹션 이름, 카드 구분, 목록 제목). 사이트 전체에서 이 한 가지 모양만 씁니다. */
 export const labelClass = "text-[13px] font-medium leading-normal text-ink-muted";

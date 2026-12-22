@@ -48,6 +48,16 @@ export function CrossIcon({ className }: IconProps) {
   );
 }
 
+/** 휴대폰 메뉴 단추. 부모 <details>에 `group` 클래스가 있으면 열렸을 때 ✕로 바뀝니다. */
+export function MenuIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" className="size-5">
+      <path className="group-open:hidden" d="M3 6h14M3 10h14M3 14h14" />
+      <path className="hidden group-open:inline" d="M4.5 4.5l11 11M15.5 4.5l-11 11" />
+    </svg>
+  );
+}
+
 /** 접고 펴는 <details>의 + / − 표시. 부모 <details>에 `group` 클래스가 있어야 합니다. */
 export function DisclosureIcon({ className = "" }: IconProps) {
   return (

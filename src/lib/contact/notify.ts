@@ -1,4 +1,5 @@
-import { toDiscordPayload, toEmailPayload, toSlackPayload, type Inquiry } from "./format";
+import { toConfirmationPayload, toEmailPayload } from "./email";
+import { toDiscordPayload, toSlackPayload, type Inquiry } from "./format";
 
 export const NOTIFY_TIMEOUT_MS = 5000;
 
@@ -55,6 +56,28 @@ export function failureReason(error: unknown): string {
   if (error.name === "TimeoutError" || error.name === "AbortError") return "timeout";
   const code = (error.cause as { code?: unknown } | undefined)?.code;
   return typeof code === "string" ? `${error.name} ${code}` : error.name;
+}
+
+/**
+ * 문의자에게 접수 확인 메일을 보냅니다. INQUIRY_CONFIRMATION=on일 때만 동작합니다.
+ * 남의 주소로 대량 발송하는 데 쓰일 수 있으므로, 요청 수 제한을 건 뒤에 켜 주세요(README 참고).
+ * 실패해도 접수 결과에는 영향을 주지 않습니다.
+ */
+export async function sendConfirmation(
+  inquiry: Inquiry,
+  env: Record<string, string | undefined> = process.env,
+): Promise<"off" | "skipped" | "sent" | "failed"> {
+  const apiKey = env.RESEND_API_KEY?.trim();
+  if (env.INQUIRY_CONFIRMATION?.trim() !== "on" || !apiKey) return "off";
+  const payload = toConfirmationPayload(inquiry);
+  if (!payload) return "skipped";
+  try {
+    await send({ name: "email", url: RESEND_URL, headers: { Authorization: `Bearer ${apiKey}` }, payload: () => payload }, inquiry);
+    return "sent";
+  } catch (error) {
+    console.warn("CONFIRMATION_NOT_SENT", inquiry.id, failureReason(error));
+    return "failed";
+  }
 }
 
 export async function notify(inquiry: Inquiry, channels: Channel[] = configuredChannels()): Promise<NotifyResult> {

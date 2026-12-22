@@ -1,6 +1,6 @@
 # TACO STUDIO (`taco-studio.ai`)
 
-폐쇄망 온프레미스 AI 구축과 맞춤 소프트웨어·AI 개발(FDE)을 하는 Taco Studio의 공식 웹사이트입니다.
+폐쇄망 온프레미스 AI 구축, 맞춤 시스템 구축(SI), 운영·유지보수(SM)를 하는 Taco Studio의 공식 웹사이트입니다.
 한 페이지짜리 소개 사이트이며, 방문자가 서비스를 이해하고 상담 요청을 남기도록 만드는 것이 목적입니다.
 
 ## 요구 사항
@@ -29,10 +29,11 @@ bun test             # 단위 테스트 (문의 검증·알림 포맷·전송·�
 |---|---|
 | `RESEND_API_KEY` | [Resend](https://resend.com/api-keys) API 키. 권한은 Sending access면 충분합니다. |
 | `INQUIRY_EMAIL_TO` | 알림을 받을 메일 주소. `RESEND_API_KEY`와 함께 있어야 메일을 보냅니다. |
+| `INQUIRY_CONFIRMATION` | (선택) `on`이면 문의자에게 접수 확인 메일을 보냅니다. 남의 주소로 대량 발송하는 데 쓰일 수 있으니 아래 요청 수 제한을 먼저 걸고 켜세요. |
 | `SLACK_WEBHOOK_URL` | (선택) Slack Incoming Webhook URL. [만드는 방법](https://api.slack.com/messaging/webhooks) |
 | `DISCORD_WEBHOOK_URL` | (선택) Discord 채널 웹훅 URL. 채널 설정 → 연동 → 웹후크에서 만듭니다. |
 
-메일은 `notify@taco-studio.ai`에서 보내며(`src/lib/contact/format.ts`의 `EMAIL_FROM`), 이 도메인이 Resend에서 인증(Verified)되어 있어야 합니다. 알림 메일에 답장하면 문의자에게 바로 갑니다.
+메일은 `notify@taco-studio.ai`에서 보내며(`src/lib/contact/email.ts`의 `EMAIL_FROM`), 이 도메인이 Resend에서 인증(Verified)되어 있어야 합니다. 알림 메일에 답장하면 문의자에게 바로 갑니다.
 Slack이나 Discord를 켜면 개인정보 안내(`site.ts`의 `PRIVACY.processors`)에도 그 서비스를 추가하세요.
 
 전송 결과에 따른 동작은 다음과 같습니다.
@@ -50,7 +51,7 @@ Slack이나 Discord를 켜면 개인정보 안내(`site.ts`의 `PRIVACY.processo
 - 스크립트로 직접 보내는 대량 요청은 코드로 막지 않습니다. Vercel **Firewall → Rules**에서 요청 수 제한 규칙을 추가하세요(예: 경로 조건 없이 `next-action` 헤더가 있는 POST 요청을 IP당 분당 5회로 제한. 서버 액션은 어느 경로로 보내도 실행되므로 경로를 `/`로 한정하면 우회됩니다. 이 사이트에는 다른 POST가 없으므로 "모든 POST"로 잡아도 됩니다).
 
 알림에는 진입 경로(어느 버튼을 눌러 들어왔는지)가 함께 표시되므로, 별도의 분석 도구 없이도 섹션별 전환을 확인할 수 있습니다.
-특정 서비스로 바로 연결되는 공유 링크도 쓸 수 있습니다: `https://taco-studio.ai/?type=onprem#contact`, `?type=custom#contact`.
+특정 서비스로 바로 연결되는 공유 링크도 쓸 수 있습니다: `https://taco-studio.ai/?type=onprem#contact`, `?type=custom#contact`, `?type=sm#contact`.
 
 ## 구조
 
@@ -75,7 +76,7 @@ prototype/             과거 디자인 시안 보관용 (빌드와 무관)
 
 ### 문구 수정
 
-화면에 보이는 문구는 `src/content/site.ts`에 있습니다. 예외는 입력 오류 문구(`src/lib/contact/schema.ts`), 알림 항목 이름(`src/lib/contact/format.ts`), 그리고 메뉴 이름표·건너뛰기 링크·동의 안내 항목명처럼 컴포넌트에 붙은 짧은 화면 장치 문구입니다. 회신 약속(`REPLY`, 지금은 영업일 기준 24시간 이내)과 구축 기간(`DELIVERY`, 지금은 평균 14일)은 파일 맨 위의 상수 하나만 바꾸면 됩니다.
+화면에 보이는 문구는 `src/content/site.ts`에 있습니다. 예외는 입력 오류 문구(`src/lib/contact/schema.ts`), 알림 항목 이름(`src/lib/contact/format.ts`), 그리고 메뉴 이름표·건너뛰기 링크·동의 안내 항목명처럼 컴포넌트에 붙은 짧은 화면 장치 문구입니다. 회신 약속(`REPLY`, 지금은 영업일 기준 24시간 이내)은 파일 맨 위의 상수 하나만 바꾸면 됩니다. 구축 기간은 숫자로 약속하지 않으며(`DELIVERY`), 테스트가 이를 지킵니다.
 페이지·메타데이터·구조화 데이터·알림 메시지가 모두 이 파일을 읽으므로, 값을 한 번만 바꾸면 사이트 전체에 반영됩니다.
 
 ### 제목 글꼴
@@ -100,7 +101,7 @@ prototype/             과거 디자인 시안 보관용 (빌드와 무관)
 - [ ] 정식 로고로 `src/app/icon.svg`, `src/app/favicon.ico`, `src/app/apple-icon.tsx` 교체 (지금은 임시 "T" 모노그램)
 - [ ] Vercel Firewall 요청 수 제한 규칙과 Skew Protection 설정 (아래 배포 참고)
 
-**문구 확인**: `site.ts`에서 `// OWNER-CONFIRM` 표시가 붙은 문장은 기존 사이트의 주장을 풀어 쓴 것입니다(예: 평균 14일의 범위, 장비는 고객사 구매, 맞춤 개발 소스코드 인계, 원격 접속 방침). 사실인지 확인하고, 아니면 고치거나 지워 주세요.
+**문구 확인**: `site.ts`에서 `// OWNER-CONFIRM` 표시가 붙은 문장은 기존 사이트의 주장을 풀어 쓴 것입니다(예: 장비는 고객사 구매, 맞춤 시스템 소스코드 인계, 원격 접속 방침, 운영 계약 단위). 사실인지 확인하고, 아니면 고치거나 지워 주세요.
 상담과 사전 점검이 무료라면 비용 FAQ에 그 내용을 추가하면 좋습니다.
 
 ## 배포 (Vercel)

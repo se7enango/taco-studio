@@ -1,6 +1,7 @@
 import { CONTACT, FORM, SITE } from "@/content/site";
 import { ContactForm } from "@/components/contact/contact-form";
 import { Eyebrow, labelClass, pageColumn, SectionLead, SectionTitle } from "@/components/ui/section";
+import type { InquirySource, InquiryType } from "@/lib/contact/schema";
 import { keepTogether } from "@/lib/typography";
 
 function Aside() {
@@ -39,7 +40,7 @@ function Aside() {
 }
 
 /** 양식이 좁아지지 않도록, 왼쪽 설명과 오른쪽 양식을 나란히 두는 것은 lg(1024px) 이상에서만 합니다. */
-export function ContactSection() {
+export function ContactSection({ type, source }: { type?: InquiryType; source?: InquirySource }) {
   return (
     <section id="contact" aria-labelledby="contact-title" className="border-t border-line py-20 md:py-28">
       <span id="consult-c" aria-hidden="true" />
@@ -60,7 +61,7 @@ export function ContactSection() {
               {SITE.contactEmail ? ` ${CONTACT.emailAlternative} ${SITE.contactEmail}` : null}
             </p>
           </noscript>
-          <ContactForm />
+          <ContactForm initialType={type} initialSource={source} />
         </div>
 
         <div className="lg:col-span-5 lg:row-start-2">

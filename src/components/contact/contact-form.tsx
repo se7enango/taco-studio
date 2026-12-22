@@ -35,12 +35,19 @@ const NEXT_FIELD: Record<TextField, TextField | "message"> = { company: "name", 
  * 입력값은 React 상태가 아니라 DOM이 가지고 있습니다(비제어 입력). 그래서 스크립트가 늦게 뜨는 동안 입력한 내용,
  * 브라우저가 복원·자동 완성한 내용도 그대로 제출되며, 제출할 때는 서버와 같은 파서로 FormData를 읽어 검사합니다.
  */
-export function ContactForm() {
+type Props = {
+  /** 서비스 페이지에서 미리 골라 둘 문의 분야 */
+  initialType?: InquiryType;
+  /** 상담 요청 버튼을 누르지 않고 내려와 작성했을 때의 진입 경로 */
+  initialSource?: InquirySource;
+};
+
+export function ContactForm({ initialType = "undecided", initialSource = "direct" }: Props) {
   const formRef = useRef<HTMLFormElement>(null);
   const [ready, setReady] = useState(false);
-  const [inquiryType, setInquiryType] = useState<InquiryType>("undecided");
+  const [inquiryType, setInquiryType] = useState<InquiryType>(initialType);
   const [messageLength, setMessageLength] = useState(0);
-  const [source, setSource] = useState<InquirySource>("direct");
+  const [source, setSource] = useState<InquirySource>(initialSource);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [attempted, setAttempted] = useState(false);
   const [submitCount, setSubmitCount] = useState(0);

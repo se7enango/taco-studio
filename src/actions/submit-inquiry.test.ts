@@ -25,6 +25,7 @@ beforeEach(() => {
   logs.warn = []; logs.error = []; logs.info = [];
   delete process.env.RESEND_API_KEY;
   delete process.env.INQUIRY_EMAIL_TO;
+  delete process.env.INQUIRY_CONFIRMATION;
   delete process.env.SLACK_WEBHOOK_URL;
   delete process.env.DISCORD_WEBHOOK_URL;
   spyOn(console, "warn").mockImplementation((...a) => void logs.warn.push(a));
@@ -81,6 +82,26 @@ describe("submitInquiry", () => {
     expect(await submitInquiry(form())).toEqual({ status: "failed" });
     expect(logs.error[0][0]).toBe("LEAD_NOT_DELIVERED");
     expect(String(logs.error[0][2])).toContain("ACME");
+  });
+
+  test("접수 확인 메일은 켰을 때만 보내고, 실패해도 접수는 성공이다", async () => {
+    process.env.RESEND_API_KEY = "re_secret";
+    process.env.INQUIRY_EMAIL_TO = "owner@taco.test";
+    process.env.INQUIRY_CONFIRMATION = "on";
+    let n = 0;
+    respond(() => (++n === 1 ? Response.json({ id: "x" }) : new Response("", { status: 429 })));
+    expect((await submitInquiry(form())).status).toBe("success");
+    expect(fetchCalls).toHaveLength(2);
+    expect(logs.warn[0]).toEqual(["CONFIRMATION_NOT_SENT", expect.any(String), "HTTP 429"]);
+  });
+
+  test("담당자에게 전달하지 못하면 접수 확인 메일도 보내지 않는다", async () => {
+    process.env.RESEND_API_KEY = "re_secret";
+    process.env.INQUIRY_EMAIL_TO = "owner@taco.test";
+    process.env.INQUIRY_CONFIRMATION = "on";
+    respond(() => new Response("", { status: 500 }));
+    expect(await submitInquiry(form())).toEqual({ status: "failed" });
+    expect(fetchCalls).toHaveLength(1);
   });
 
   test("한 채널만 성공해도 성공이다", async () => {

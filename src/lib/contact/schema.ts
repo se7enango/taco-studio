@@ -3,7 +3,7 @@
  * 클라이언트(즉시 피드백)와 서버 액션(최종 판단)이 같은 규칙을 공유합니다. 외부 의존성은 없습니다.
  */
 
-export const INQUIRY_TYPES = ["onprem", "custom", "undecided"] as const;
+export const INQUIRY_TYPES = ["onprem", "custom", "sm", "undecided"] as const;
 export type InquiryType = (typeof INQUIRY_TYPES)[number];
 
 export const INQUIRY_SOURCES = [
@@ -12,10 +12,16 @@ export const INQUIRY_SOURCES = [
   "preview",
   "service-onprem",
   "service-custom",
+  "service-sm",
   "services-undecided",
   "process",
   "security",
   "faq",
+  "page-onprem",
+  "page-si",
+  "page-sm",
+  "page-security",
+  "page-about",
   "link",
   "direct",
 ] as const;
