@@ -545,9 +545,10 @@ export const PRIVACY = {
   processors:
     "접수 내용은 담당자에게 이메일로 알리기 위해 메일 발송 서비스 Resend(미국)를 통해 전달되며, 이 웹사이트는 Vercel(미국)에서 운영됩니다. 문의 접수 시 네트워크로 전송되며, 위 보유 기간 동안 보관됩니다.",
   refusal: "동의를 거부하실 수 있으며, 이 경우 상담 요청을 접수할 수 없습니다.",
-  officer: undefined as string | undefined,
-  contact: undefined as string | undefined,
-  effectiveDate: undefined as string | undefined,
+  // 책임자 이름 대신 담당 창구를 적었습니다. 이름과 전용 메일 주소가 정해지면 바꿔 주세요.
+  officer: "Taco Studio 개인정보 담당" as string | undefined,
+  contact: "이 사이트의 문의 양식 (문의 내용에 ‘개인정보 요청’이라고 적어 주세요)" as string | undefined,
+  effectiveDate: "2026년 12월 23일" as string | undefined,
 };
 
 /** 없는 주소로 들어왔을 때의 안내(404). 제목은 제목용 글꼴 서브셋에 들어갑니다(display-text.ts). */

@@ -355,7 +355,7 @@ export const PAGES: readonly PageContent[] = [
             items: [
               { question: "누가 포털에 접속할 수 있는가", answer: "고객사가 정한 사용자만 접속합니다. 로그인 방식은 함께 정합니다.", open: true },
               { question: "부서별로 볼 수 있는 문서를 나누는가", answer: "나눠야 한다면 범위를 확인해 견적에 반영합니다.", open: true },
-              { question: "관리자 권한은 누가 갖는가", answer: "인계할 때 고객사 운영 담당자에게 넘깁니다." },
+              { question: "관리자 권한은 누가 갖는가", answer: "고객사 운영 담당자를 기준으로, 권한 범위를 함께 정합니다.", open: true },
             ],
           },
           {
@@ -385,9 +385,9 @@ export const PAGES: readonly PageContent[] = [
           {
             title: "운영",
             items: [
-              { question: "장애가 나면 어떻게 접속하는가", answer: "고객사가 허용한 방식으로만 접속합니다. 원격이 막혀 있으면 방문합니다." },
+              { question: "장애가 나면 어떻게 접속하는가", answer: "고객사가 허용한 방식으로만 접속합니다. 원격이 막힌 환경의 방문 방식은 계약에서 정합니다.", open: true },
               { question: "보안 업데이트는 어떻게 반영하는가", answer: "고객사 반입 절차를 거쳐 반영하며, 주기는 운영 계약에서 정합니다.", open: true },
-              { question: "작업 기록을 남기는가", answer: "남깁니다. 작업한 내용을 문서로 드립니다." },
+              { question: "작업 기록을 남기는가", answer: "기록할 항목과 전달 방식을 고객사 기준에 맞춰 정합니다.", open: true },
             ],
           },
         ],
