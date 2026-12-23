@@ -26,6 +26,7 @@ describe("담당자 알림 메일", () => {
     expect(html).not.toContain("<a href='https://evil.example'");
     expect(html).toContain("&lt;img src=x onerror=&quot;alert(1)&quot;&gt;");
     expect(html).toContain("시스템 운영·유지보수 (SM)");
+    expect(html).toContain("첫 줄<br>&lt;a href=");
   });
 
   test("답장은 문의자에게 가고, 글자만 있는 본문도 함께 보낸다", () => {

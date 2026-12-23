@@ -1,7 +1,7 @@
 /**
  * 서비스별·보안·소개 페이지의 문구. 주소는 /{slug}이며 app/[slug]/page.tsx가 그립니다.
  * - 구축 기간, 실적, 고객사 이름, 성능 수치는 적지 않습니다.
- * - 제목(title, blocks[].title)은 제목용 글꼴 서브셋에 들어가므로, 고치면 글꼴을 다시 만들어야 합니다(README의 '제목 글꼴').
+ * - 문구에 새로운 글자가 생기면 글꼴을 다시 만들어야 합니다(README의 '글꼴'). 빠진 글자는 bun test가 알려 줍니다.
  * - `// OWNER-CONFIRM` 표시는 site.ts와 같은 뜻입니다.
  */
 
@@ -10,12 +10,18 @@ import { FAQ, SECURITY, type FaqItem } from "./site";
 
 type BlockBase = { id: string; eyebrow: string; title: string; lead?: string };
 
+/** open: 고객사 환경에 따라 달라져 점검할 때 정하는 항목 */
+export type SecurityAnswer = { question: string; answer: string; open?: boolean };
+
 export type Block = BlockBase &
   (
     | { kind: "grid"; items: { term: string; description: string }[] }
     | { kind: "steps"; items: { title: string; body: string }[] }
     | { kind: "compare"; columns: [string, string]; rows: { term: string; values: [string, string] }[]; note?: string }
     | { kind: "lists"; groups: { title: string; items: string[] }[]; note?: string }
+    | { kind: "answers"; groups: { title: string; items: SecurityAnswer[] }[]; note?: string }
+    | { kind: "change"; before: { title: string; steps: string[] }; after: { title: string; steps: string[] }; caption: string }
+    | { kind: "tracks"; tracks: { title: string; steps: string[] }[]; result: string }
     | { kind: "portal" }
     | { kind: "diagram" }
   );
@@ -34,8 +40,16 @@ export type PageContent = {
   faq?: FaqItem[];
 };
 
-const faqGroup = (heading: string): FaqItem[] =>
-  FAQ.groups.find((group) => group.heading === heading)?.items.map(({ question, answer }) => ({ question, answer })) ?? [];
+const allFaq: FaqItem[] = FAQ.groups.flatMap((group) => group.items);
+
+/** 첫 화면의 FAQ에서 그 페이지에 맞는 질문을 골라 옵니다. 질문을 고쳐 찾지 못하면 빌드와 테스트가 실패합니다. */
+function pickFaq(...starts: string[]): FaqItem[] {
+  return starts.map((start) => {
+    const item = allFaq.find(({ question }) => question.startsWith(start));
+    if (!item) throw new Error(`FAQ에 '${start}'로 시작하는 질문이 없습니다.`);
+    return { question: item.question, answer: item.answer };
+  });
+}
 
 export const PAGES: readonly PageContent[] = [
   {
@@ -127,7 +141,7 @@ export const PAGES: readonly PageContent[] = [
         note: "다 모르셔도 괜찮습니다. 비어 있는 부분은 상담하면서 함께 확인합니다.",
       },
     ],
-    faq: faqGroup("성능·기술"),
+    faq: pickFaq("비용은", "구축 기간은", "GPU 서버가", "ChatGPT", "한글(HWP)", "부서마다", "어떤 AI 모델"),
   },
   {
     slug: "si",
@@ -158,6 +172,15 @@ export const PAGES: readonly PageContent[] = [
           { term: "데이터 정리", description: "형식이 제각각인 데이터를 모으고 다듬어 조회와 분석에 쓸 수 있게 합니다." },
           { term: "노후 시스템 전환", description: "오래된 시스템을 새 환경으로 옮깁니다. 데이터 이전과 병행 운영 계획도 함께 세웁니다." },
         ],
+      },
+      {
+        kind: "change",
+        id: "example",
+        eyebrow: "예시",
+        title: "흩어진 일을 한 흐름으로 모읍니다",
+        before: { title: "지금", steps: ["엑셀 양식에 신청 내용 입력", "메일로 승인 요청", "담당자가 ERP에 다시 입력", "진행 상황은 전화로 확인"] },
+        after: { title: "바꾼 뒤", steps: ["한 화면에서 신청", "승인자에게 자동 알림", "승인하면 ERP에 바로 반영", "진행 상황도 같은 화면에서 확인"] },
+        caption: "구매 신청 업무를 예로 든 그림입니다. 화면과 연동 범위는 실제 업무에 맞춰 정합니다.",
       },
       {
         kind: "steps",
@@ -197,7 +220,7 @@ export const PAGES: readonly PageContent[] = [
         note: "실제 항목은 규모에 맞춰 정하고 계약서에 적습니다.",
       },
     ],
-    faq: faqGroup("비용·계약").filter((item) => !item.question.includes("GPU") && !item.question.includes("구축 기간")),
+    faq: pickFaq("비용은", "소스코드도", "납품 후"),
   },
   {
     slug: "sm",
@@ -225,6 +248,19 @@ export const PAGES: readonly PageContent[] = [
           { term: "데이터 작업", description: "잘못 들어간 데이터를 바로잡고, 필요한 자료를 뽑아 드립니다." },
           { term: "환경 관리", description: "서버 용량, 백업, 인증서 만료, 보안 업데이트를 점검합니다." },
         ],
+      },
+      {
+        kind: "tracks",
+        id: "cycle",
+        eyebrow: "처리 흐름",
+        title: "급한 일과 쌓인 일을 나눠 처리합니다",
+        lead: "장애는 복구가 먼저이고, 개선 요청은 다른 기능에 주는 영향을 확인한 뒤 고칩니다.",
+        // OWNER-CONFIRM: 실제로 일하는 순서와 다르면 고쳐 주세요.
+        tracks: [
+          { title: "장애", steps: ["알림이나 신고 확인", "서비스 먼저 복구", "원인 분석", "재발 방지 조치"] },
+          { title: "개선 요청", steps: ["요청 접수", "영향과 우선순위 확인", "수정과 검수", "운영 환경에 배포"] },
+        ],
+        result: "처리한 내용을 기록하고 정기적으로 공유",
       },
       {
         kind: "steps",
@@ -267,14 +303,14 @@ export const PAGES: readonly PageContent[] = [
         note: "일부가 없어도 점검은 시작할 수 있습니다. 접속 정보와 비밀번호는 문의 양식에 적지 말아 주세요.",
       },
     ],
-    faq: faqGroup("운영·유지보수"),
+    faq: pickFaq("다른 업체가", "소스코드나 문서가", "상주해서", "비용은"),
   },
   {
     slug: "security",
     nav: "보안",
     eyebrow: "보안",
     title: "보안 담당자가 먼저 확인하는 것들",
-    lead: "폐쇄망 온프레미스 AI 구축을 검토할 때 나오는 질문을 모았습니다. 사내 보안성 검토 자료를 준비할 때 그대로 쓰셔도 됩니다.",
+    lead: "폐쇄망 온프레미스 AI 구축을 검토할 때 나오는 질문과 기본 방침을 정리했습니다. 고객사 규정이 더 엄격하면 그 규정을 따릅니다.",
     cta: "NDA 체결 후 상담 요청",
     inquiry: "onprem",
     source: "page-security",
@@ -299,20 +335,63 @@ export const PAGES: readonly PageContent[] = [
         items: SECURITY.items.slice(1).map(({ term, description }) => ({ term, description })),
       },
       {
-        kind: "lists",
+        kind: "answers",
         id: "checklist",
         eyebrow: "검토 항목",
         title: "보안성 검토 때 확인할 질문",
-        lead: "저희뿐 아니라 다른 업체를 검토할 때도 물어보시길 권합니다.",
+        lead: "온프레미스 AI 구축의 기본 방침입니다. 다른 업체를 검토할 때도 같은 질문을 해 보시길 권합니다.",
+        // OWNER-CONFIRM: 아래 답은 기존 문구의 방침을 질문에 맞춰 옮긴 것입니다. 실제 방침과 다르면 고쳐 주세요.
         groups: [
-          { title: "망과 통신", items: ["외부로 나가는 통신이 하나도 없는가", "설치와 업데이트 때 인터넷이 필요한가", "사용하는 포트와 접속 구간은 어디인가"] },
-          { title: "계정과 권한", items: ["누가 포털에 접속할 수 있는가", "부서별로 볼 수 있는 문서를 나누는가", "관리자 권한은 누가 갖는가"] },
-          { title: "데이터", items: ["원본과 색인은 어디에 저장되는가", "질문과 답변 기록을 남기는가, 얼마나 보관하는가", "계약이 끝나면 어떻게 삭제하는가"] },
-          { title: "모델과 소프트웨어", items: ["모델의 출처와 라이선스는 무엇인가", "입력한 자료가 모델 학습에 쓰이는가", "반입 파일의 무결성은 어떻게 확인하는가"] },
-          { title: "작업자", items: ["현장에 들어오는 인원은 누구인가", "보안 서약과 NDA를 체결하는가", "작업용 노트북과 저장 매체는 어떻게 관리하는가"] },
-          { title: "운영", items: ["장애가 나면 누가 어떻게 접속하는가", "보안 업데이트는 어떤 절차로 반영하는가", "작업 기록을 남기는가"] },
+          {
+            title: "망과 통신",
+            items: [
+              { question: "외부로 나가는 통신이 있는가", answer: "없습니다. 인터넷이나 클라우드 AI를 호출하지 않습니다." },
+              { question: "설치와 업데이트 때 인터넷이 필요한가", answer: "필요 없습니다. 파일은 고객사 반입 절차에 따라 들여옵니다." },
+              { question: "사용하는 포트와 접속 구간은 어디인가", answer: "망 구성을 확인한 뒤 구성도에 적어 드립니다.", open: true },
+            ],
+          },
+          {
+            title: "계정과 권한",
+            items: [
+              { question: "누가 포털에 접속할 수 있는가", answer: "고객사가 정한 사용자만 접속합니다. 로그인 방식은 함께 정합니다.", open: true },
+              { question: "부서별로 볼 수 있는 문서를 나누는가", answer: "나눠야 한다면 범위를 확인해 견적에 반영합니다.", open: true },
+              { question: "관리자 권한은 누가 갖는가", answer: "인계할 때 고객사 운영 담당자에게 넘깁니다." },
+            ],
+          },
+          {
+            title: "데이터",
+            items: [
+              { question: "원본과 색인은 어디에 저장되는가", answer: "고객사 장비에만 저장됩니다." },
+              { question: "질문과 답변 기록을 남기는가", answer: "남길지, 얼마나 보관할지 고객사 기준에 맞춥니다.", open: true },
+              { question: "계약이 끝나면 자료는 어떻게 되는가", answer: "모두 고객사 장비에 있으므로 보관과 삭제를 고객사가 결정합니다." },
+            ],
+          },
+          {
+            title: "모델과 소프트웨어",
+            items: [
+              { question: "모델의 출처와 라이선스는 무엇인가", answer: "상업적 이용이 가능한 공개 모델을 쓰며, 이름과 라이선스를 알려 드립니다." },
+              { question: "입력한 자료가 모델 학습에 쓰이는가", answer: "쓰이지 않습니다. 모델은 찾은 문서를 읽고 답을 쓸 뿐입니다." },
+              { question: "반입 파일의 무결성은 어떻게 확인하는가", answer: "고객사 반입 기준에 맞춰 확인 방법을 정합니다.", open: true },
+            ],
+          },
+          {
+            title: "작업자",
+            items: [
+              { question: "보안 서약과 NDA를 체결하는가", answer: "체결합니다. 원하시면 첫 상담 전에 진행합니다." },
+              { question: "현장에 들어오는 인원은 누구인가", answer: "고객사 출입 절차에 따라 미리 알려 드립니다." },
+              { question: "노트북과 저장 매체는 어떻게 관리하는가", answer: "고객사 반입 규정을 따릅니다." },
+            ],
+          },
+          {
+            title: "운영",
+            items: [
+              { question: "장애가 나면 어떻게 접속하는가", answer: "고객사가 허용한 방식으로만 접속합니다. 원격이 막혀 있으면 방문합니다." },
+              { question: "보안 업데이트는 어떻게 반영하는가", answer: "고객사 반입 절차를 거쳐 반영하며, 주기는 운영 계약에서 정합니다.", open: true },
+              { question: "작업 기록을 남기는가", answer: "남깁니다. 작업한 내용을 문서로 드립니다." },
+            ],
+          },
         ],
-        note: "각 항목의 답은 고객사 환경에 따라 달라지므로, 점검 때 함께 확인해 문서로 정리해 드립니다.", // OWNER-CONFIRM
+        note: "‘점검 때 확정’ 표시가 있는 항목은 고객사 환경에 따라 달라지므로, 함께 확인해 문서로 정리해 드립니다.",
       },
     ],
   },
