@@ -48,7 +48,7 @@ const checklist = security.blocks.find((block) => block.id === "checklist");
 
 export default function Brochure() {
   return (
-    <main className="bg-[#888] py-6 print:bg-white print:py-0">
+    <main id="main" tabIndex={-1} className="outline-hidden bg-[#888] py-6 print:bg-white print:py-0">
       <style>{"@page { size: A4; margin: 0 } html, body { print-color-adjust: exact; -webkit-print-color-adjust: exact }"}</style>
 
       <div className="mx-auto mb-6 flex h-[297mm] w-[210mm] flex-col justify-between bg-[#0a0a0a] px-[18mm] py-[20mm] text-[#fafafa] print:mb-0 print:break-after-page">

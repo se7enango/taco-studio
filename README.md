@@ -62,7 +62,7 @@ src/
   app/                 레이아웃, 첫 화면, 상세 페이지([slug]), 소개서 원본(brochure), 404, 메타데이터(OG 이미지·아이콘·robots·sitemap), 전역 스타일, 제목 글꼴
   actions/             상담 요청 Server Action (+ 테스트)
   components/
-    site-header.tsx    상단 메뉴 (header-cta.tsx: 첫 화면을 지나면 바뀌는 상담 요청 버튼)
+    site-header.tsx    상단 메뉴 (header-cta.tsx: 첫 화면을 지나면 바뀌는 상담 요청 버튼, mobile-menu.tsx: 휴대폰 메뉴 여닫이)
     site-footer.tsx    바닥글 (privacy-policy.tsx: 개인정보처리방침)
     sections/          첫 화면의 섹션 (모두 서버 컴포넌트)
     page-blocks.tsx    상세 페이지의 섹션 모양 (설명 격자·단계·비교표·목록)

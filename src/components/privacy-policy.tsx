@@ -1,5 +1,6 @@
 import { FOOTER, PRIVACY, SITE } from "@/content/site";
 import { DisclosureIcon } from "@/components/ui/icons";
+import { LinkedDetails } from "@/components/ui/linked-details";
 import { keepTogether } from "@/lib/typography";
 
 /** 값이 비어 있는 항목은 출력하지 않습니다. */
@@ -20,7 +21,7 @@ export function PrivacyPolicy() {
   ]);
 
   return (
-    <details id="privacy" className="group">
+    <LinkedDetails id="privacy" className="group">
       {/* 밑줄은 글자에만 긋고, +/− 아래에는 긋지 않습니다. */}
       <summary className="-mx-1.5 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xs px-1.5 text-ink-body outline-hidden focus-visible:ring-2 focus-visible:ring-ink">
         <span className="underline decoration-line-strong underline-offset-4 hover:decoration-ink">{FOOTER.privacyTitle}</span>
@@ -37,6 +38,6 @@ export function PrivacyPolicy() {
           </li>
         ))}
       </ol>
-    </details>
+    </LinkedDetails>
   );
 }
