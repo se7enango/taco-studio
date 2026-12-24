@@ -82,8 +82,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
+    // data-scroll-behavior: 페이지를 옮기는 동안에는 globals.css의 scroll-behavior: smooth를 쓰지 않게 합니다.
+    // 없으면 화면 중간에서 메뉴를 누를 때 새 페이지가 맨 위가 아니라 중간에서 시작합니다(Next.js 16).
     <html
       lang="ko"
+      data-scroll-behavior="smooth"
       className={`${bodySans.variable} ${notoSansKr.variable} ${displaySerif.variable} ${newsreader.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen">

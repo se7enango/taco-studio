@@ -1,7 +1,9 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { PAGES } from "@/content/pages";
 import { SITE } from "@/content/site";
 import { HeaderCta } from "./header-cta";
+import { MobileMenu } from "./mobile-menu";
 import { MenuIcon } from "./ui/icons";
 import { pageColumn } from "./ui/section";
 
@@ -13,6 +15,19 @@ type Props = {
 };
 
 const focus = "outline-hidden focus-visible:ring-2 focus-visible:ring-ink";
+
+/** 메뉴 링크. 지금 보고 있는 페이지를 다시 누르면 맨 위로 올라갑니다(next/link는 같은 주소면 아무 일도 하지 않습니다). */
+function MenuLink({ slug, current, className, children }: { slug: string; current?: string; className: string; children: ReactNode }) {
+  return slug === current ? (
+    <a href="#top" aria-current="page" className={className}>
+      {children}
+    </a>
+  ) : (
+    <Link href={`/${slug}`} className={className}>
+      {children}
+    </Link>
+  );
+}
 
 export function SiteHeader({ current, contactHref = "#contact" }: Props) {
   const wordmark = `-mx-1.5 inline-flex h-11 items-center whitespace-nowrap rounded-xs px-1.5 font-serif text-lg font-semibold tracking-tight text-ink sm:text-xl ${focus}`;
@@ -35,39 +50,39 @@ export function SiteHeader({ current, contactHref = "#contact" }: Props) {
             <ul role="list" className="flex gap-5 text-sm lg:gap-7">
               {PAGES.map((page) => (
                 <li key={page.slug}>
-                  <Link
-                    href={`/${page.slug}`}
-                    aria-current={page.slug === current ? "page" : undefined}
+                  <MenuLink
+                    slug={page.slug}
+                    current={current}
                     className={`-mx-1.5 whitespace-nowrap rounded-xs px-1.5 py-3 text-ink-muted transition-colors hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline aria-[current=page]:decoration-accent aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8 ${focus}`}
                   >
                     {page.nav}
-                  </Link>
+                  </MenuLink>
                 </li>
               ))}
             </ul>
           </nav>
           <HeaderCta href={contactHref} />
-          {/* 휴대폰 메뉴. JavaScript 없이도 열리도록 <details>로 만듭니다. 펼친 목록은 머리글 바로 아래에 붙습니다. */}
-          <details className="group md:hidden">
+          {/* 휴대폰 메뉴. 펼친 목록은 머리글 바로 아래에 붙고, 가로로 든 휴대폰처럼 화면 높이가 모자라면 목록 안에서 위아래로 밀어 봅니다. */}
+          <MobileMenu className="group md:hidden">
             <summary aria-label="메뉴" className={`-mr-2.5 grid size-11 cursor-pointer place-items-center rounded-xs text-ink ${focus}`}>
               <MenuIcon />
             </summary>
-            <nav aria-label="휴대폰 메뉴" className="absolute inset-x-0 top-full border-b border-line bg-canvas shadow-2xl">
+            <nav aria-label="휴대폰 메뉴" className="absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-b border-line bg-canvas shadow-2xl">
               <ul role="list" className={`${pageColumn} py-2`}>
                 {PAGES.map((page) => (
                   <li key={page.slug} className="border-b border-line last:border-b-0">
-                    <Link
-                      href={`/${page.slug}`}
-                      aria-current={page.slug === current ? "page" : undefined}
+                    <MenuLink
+                      slug={page.slug}
+                      current={current}
                       className={`flex min-h-13 items-center rounded-xs text-base text-ink aria-[current=page]:text-accent ${focus}`}
                     >
                       {page.nav}
-                    </Link>
+                    </MenuLink>
                   </li>
                 ))}
               </ul>
             </nav>
-          </details>
+          </MobileMenu>
         </div>
       </div>
     </header>

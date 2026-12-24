@@ -17,7 +17,7 @@ import {
 } from "@/lib/contact/schema";
 import { keepTogether } from "@/lib/typography";
 import { ConsentField } from "./consent-field";
-import { restoreDraft, saveDraft, takeDraft } from "./draft";
+import { draftToKeep, keepDraft, keptDraft, restoreDraft, saveDraft, takeDraft } from "./draft";
 import { checkboxClass, describedBy, Field, fieldId, inputClass } from "./field";
 import { checkedType, focusFirstError, selectType } from "./form-dom";
 import { InquiryTypeField } from "./inquiry-type-field";
@@ -65,7 +65,8 @@ export function ContactForm({ initialType = "undecided", initialSource = "direct
       const form = formRef.current;
       if (!form) return;
 
-      const draft = takeDraft();
+      // 새로고침 전에 저장한 입력, 없으면 다른 페이지에서 쓰던 입력을 이어서 보여 줍니다.
+      const draft = takeDraft() ?? keptDraft();
       if (draft) {
         restoreDraft(form, draft);
         if (draft.source) setSource(draft.source);
@@ -74,7 +75,7 @@ export function ContactForm({ initialType = "undecided", initialSource = "direct
 
       // 공유 링크(?type=onprem#contact)로 들어오면, 방문자가 이미 고르지 않았을 때만 문의 분야를 골라 둡니다.
       const linked = new URLSearchParams(window.location.search).get("type");
-      if (linked && !draft && checkedType(form) === "undecided") {
+      if (linked && !draft && checkedType(form) === initialType) {
         selectType(form, toInquiryType(linked));
         setSource("link");
       }
@@ -86,7 +87,7 @@ export function ContactForm({ initialType = "undecided", initialSource = "direct
       setReady(true);
     });
     return () => cancelAnimationFrame(frame);
-  }, []);
+  }, [initialType]);
 
   // '다른 문의 남기기' 뒤 다시 나타난 양식으로 포커스를 옮깁니다.
   useEffect(() => {
@@ -102,8 +103,10 @@ export function ContactForm({ initialType = "undecided", initialSource = "direct
     if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement)) return;
     if (target.name === "inquiryType") setInquiryType(toInquiryType(target.value));
     if (target.name === "message") setMessageLength(target.value.length);
+    const input = { ...parseInquiryForm(new FormData(event.currentTarget)).input, source };
+    keepDraft(draftToKeep(input, { inquiryType: initialType, source: initialSource }));
     if (!attempted) return;
-    const stillInvalid = validateInquiry({ ...parseInquiryForm(new FormData(event.currentTarget)).input, source });
+    const stillInvalid = validateInquiry(input);
     setErrors((current) => {
       const kept: FieldErrors = {};
       for (const field of FIELD_ORDER) if (current[field] && stillInvalid[field]) kept[field] = stillInvalid[field];
@@ -145,7 +148,10 @@ export function ContactForm({ initialType = "undecided", initialSource = "direct
     startTransition(async () => {
       try {
         const response = await submitInquiry(formData);
-        if (response.status === "success") setSubmitted(input);
+        if (response.status === "success") {
+          setSubmitted(input);
+          keepDraft(null);
+        }
         if (response.status === "invalid") {
           setErrors(response.fieldErrors);
           focusFirstError(response.fieldErrors);

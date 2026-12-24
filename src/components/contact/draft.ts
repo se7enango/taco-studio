@@ -1,4 +1,4 @@
-import { toInquirySource, toInquiryType, type InquiryInput } from "@/lib/contact/schema";
+import { toInquirySource, toInquiryType, type InquiryInput, type InquirySource, type InquiryType } from "@/lib/contact/schema";
 import { selectType, setChecked } from "./form-dom";
 
 /** 사이트가 새로 배포되어 이 화면에서 보낼 수 없을 때, 새로고침해도 입력이 남도록 잠시 보관합니다. */
@@ -46,6 +46,31 @@ export function takeDraft(): Draft | null {
   } catch {
     return null;
   }
+}
+
+type PageDefaults = { inquiryType: InquiryType; source: InquirySource };
+
+/**
+ * 다른 페이지로 옮길 때 가져갈 입력. 직접 적거나 체크한 것이 없으면 null입니다.
+ * 문의 분야와 진입 경로가 그 페이지의 기본값 그대로면 빼서, 옮겨 간 페이지의 기본값을 따르게 합니다.
+ */
+export function draftToKeep(input: InquiryInput, defaults: PageDefaults): Draft | null {
+  if (!input.nda && !input.consent && TEXT_FIELDS.every((name) => !input[name])) return null;
+  const draft: Draft = { ...input };
+  if (input.inquiryType === defaults.inquiryType) delete draft.inquiryType;
+  if (input.source === defaults.source) delete draft.source;
+  return draft;
+}
+
+/** 메뉴로 페이지를 옮겨 다니는 동안의 입력. 개인정보이므로 저장소에 쓰지 않고 메모리에만 두며, 창을 닫거나 새로고침하면 사라집니다. */
+let kept: Draft | null = null;
+
+export function keepDraft(draft: Draft | null) {
+  kept = draft;
+}
+
+export function keptDraft(): Draft | null {
+  return kept;
 }
 
 export function restoreDraft(form: HTMLFormElement, draft: Draft) {
