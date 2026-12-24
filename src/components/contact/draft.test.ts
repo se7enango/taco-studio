@@ -21,6 +21,11 @@ describe("draftToKeep", () => {
   test("방문자가 고른 분야와 누른 버튼은 남긴다", () => {
     expect(draftToKeep({ ...empty, message: "문의", inquiryType: "sm", source: "header" }, defaults)).toMatchObject({ inquiryType: "sm", source: "header" });
   });
+
+  test("앞선 페이지에서 고른 분야는 옮겨 간 페이지의 기본값과 같아도 남긴다", () => {
+    const previous = { company: "ACME", inquiryType: "custom", source: "header" } as const;
+    expect(draftToKeep({ ...empty, company: "ACME" }, defaults, previous)).toMatchObject({ inquiryType: "custom", source: "page-si" });
+  });
 });
 
 describe("parseDraft", () => {

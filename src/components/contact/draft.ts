@@ -53,12 +53,13 @@ type PageDefaults = { inquiryType: InquiryType; source: InquirySource };
 /**
  * 다른 페이지로 옮길 때 가져갈 입력. 직접 적거나 체크한 것이 없으면 null입니다.
  * 문의 분야와 진입 경로가 그 페이지의 기본값 그대로면 빼서, 옮겨 간 페이지의 기본값을 따르게 합니다.
+ * 앞선 페이지에서 이미 고른 값(previous)이 있으면, 지금 페이지의 기본값과 우연히 같아도 빼지 않습니다.
  */
-export function draftToKeep(input: InquiryInput, defaults: PageDefaults): Draft | null {
+export function draftToKeep(input: InquiryInput, defaults: PageDefaults, previous: Draft | null = null): Draft | null {
   if (!input.nda && !input.consent && TEXT_FIELDS.every((name) => !input[name])) return null;
   const draft: Draft = { ...input };
-  if (input.inquiryType === defaults.inquiryType) delete draft.inquiryType;
-  if (input.source === defaults.source) delete draft.source;
+  if (input.inquiryType === defaults.inquiryType && !previous?.inquiryType) delete draft.inquiryType;
+  if (input.source === defaults.source && !previous?.source) delete draft.source;
   return draft;
 }
 

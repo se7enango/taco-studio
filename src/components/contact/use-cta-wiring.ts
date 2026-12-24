@@ -11,6 +11,8 @@ export function useCtaWiring(
   formRef: RefObject<HTMLFormElement | null>,
   onSource: (source: InquirySource) => void,
   onType: (type: InquiryType) => void,
+  /** 양식에 모두 반영한 뒤 부릅니다. 스크립트로 바꾼 값은 change로 전달되지 않으므로 따로 알립니다. */
+  onApplied: (source: InquirySource) => void,
 ) {
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
@@ -19,12 +21,14 @@ export function useCtaWiring(
       const intent = readCtaIntent(link.dataset);
       onSource(intent.source);
       if (intent.nda) setChecked(formRef.current, "nda", true);
-      if (!intent.inquiry) return;
-      if (intent.inquiry === "undecided" && checkedType(formRef.current) !== "undecided") return;
-      selectType(formRef.current, intent.inquiry);
-      onType(intent.inquiry);
+      const keepsChoice = intent.inquiry === "undecided" && checkedType(formRef.current) !== "undecided";
+      if (intent.inquiry && !keepsChoice) {
+        selectType(formRef.current, intent.inquiry);
+        onType(intent.inquiry);
+      }
+      onApplied(intent.source);
     };
     document.addEventListener("click", onClick);
     return () => document.removeEventListener("click", onClick);
-  }, [formRef, onSource, onType]);
+  }, [formRef, onSource, onType, onApplied]);
 }
