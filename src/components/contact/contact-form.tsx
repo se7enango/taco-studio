@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition, type ChangeEvent, type InputHTMLAttributes, type KeyboardEvent as ReactKeyboardEvent, type SubmitEvent } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition, type ChangeEvent, type InputHTMLAttributes, type KeyboardEvent as ReactKeyboardEvent, type SubmitEvent } from "react";
 import { submitInquiry } from "@/actions/submit-inquiry";
 import { FORM, SITE } from "@/content/site";
 import {
@@ -58,7 +58,17 @@ export function ContactForm({ initialType = "undecided", initialSource = "direct
   /** 새로고침 전 화면에서 이미 머문 시간. 복원한 입력을 바로 다시 보내도 자동 제출로 의심받지 않게 합니다. */
   const elapsedBeforeReload = useRef(0);
 
-  useCtaWiring(formRef, setSource, setInquiryType);
+  /** 지금 입력을 보관해, 메뉴로 다른 페이지에 가도 이어서 쓸 수 있게 합니다. */
+  const remember = useCallback(
+    (currentSource: InquirySource) => {
+      if (!formRef.current) return;
+      const input = { ...parseInquiryForm(new FormData(formRef.current)).input, source: currentSource };
+      keepDraft(draftToKeep(input, { inquiryType: initialType, source: initialSource }, keptDraft()));
+    },
+    [initialType, initialSource],
+  );
+
+  useCtaWiring(formRef, setSource, setInquiryType, remember);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -103,10 +113,9 @@ export function ContactForm({ initialType = "undecided", initialSource = "direct
     if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement)) return;
     if (target.name === "inquiryType") setInquiryType(toInquiryType(target.value));
     if (target.name === "message") setMessageLength(target.value.length);
-    const input = { ...parseInquiryForm(new FormData(event.currentTarget)).input, source };
-    keepDraft(draftToKeep(input, { inquiryType: initialType, source: initialSource }));
+    remember(source);
     if (!attempted) return;
-    const stillInvalid = validateInquiry(input);
+    const stillInvalid = validateInquiry({ ...parseInquiryForm(new FormData(event.currentTarget)).input, source });
     setErrors((current) => {
       const kept: FieldErrors = {};
       for (const field of FIELD_ORDER) if (current[field] && stillInvalid[field]) kept[field] = stillInvalid[field];
